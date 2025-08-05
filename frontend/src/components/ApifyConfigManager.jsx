@@ -18,6 +18,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                 author: '', play_count: '', like_count: '', is_video_check: '',
             },
             additionalOptions: [],
+            downloadOptions: [],
         };
 
         if (actor) {
@@ -38,6 +39,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                     ...(actor.mapping || actor.resultMapping || {}),
                 },
                 additionalOptions,
+                downloadOptions: actor.downloadOptions || [],
             };
         }
         
@@ -81,6 +83,24 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
 
     const removeOption = (index) => {
         const newOptions = formData.additionalOptions.filter((_, i) => i !== index);
+    const handleDownloadOptionChange = (index, field, value) => {
+        const newOptions = [...formData.downloadOptions];
+        newOptions[index][field] = value;
+        setFormData((prev) => ({ ...prev, downloadOptions: newOptions }));
+    };
+
+    const addDownloadOption = () => {
+        setFormData((prev) => ({
+            ...prev,
+            downloadOptions: [...prev.downloadOptions, { label: '', value: '' }],
+        }));
+    };
+
+    const removeDownloadOption = (index) => {
+        const newOptions = formData.downloadOptions.filter((_, i) => i !== index);
+        setFormData((prev) => ({ ...prev, downloadOptions: newOptions }));
+    };
+
         setFormData((prev) => ({ ...prev, additionalOptions: newOptions }));
     };
 
@@ -113,6 +133,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                     <button style={tabButtonStyle('dasar')} onClick={() => setActiveTab('dasar')}>Dasar</button>
                     <button style={tabButtonStyle('mapping')} onClick={() => setActiveTab('mapping')}>Mapping Hasil</button>
                     <button style={tabButtonStyle('opsi')} onClick={() => setActiveTab('opsi')}>Opsi Tambahan</button>
+                    <button style={tabButtonStyle('download')} onClick={() => setActiveTab('download')}>Opsi Unduhan</button>
                 </div>
 
                 <form onSubmit={handleSubmit} style={{maxHeight: '60vh', overflowY: 'auto', padding: '0.5rem'}}>
@@ -146,7 +167,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                             {Object.keys(formData.resultMapping).map(key => (
                                 <div style={{ marginBottom: '1rem' }} key={key}>
                                     <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>{key.replace(/_/g, ' ')}</label>
-                                    <input type="text" name={key} value={formData.resultMapping[key]} onChange={handleMappingChange} style={inputStyle} placeholder="e.g., video.playAddr" />
+                                    <input type="text" name={key} value={formData.resultMapping[key] || ''} onChange={handleMappingChange} style={inputStyle} placeholder="e.g., video.playAddr" />
                                 </div>
                             ))}
                         </div>
@@ -167,6 +188,31 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                                         </div>
                                         <div>
                                             <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Type</label>
+                    {activeTab === 'download' && (
+                        <div>
+                            {formData.downloadOptions.map((option, index) => (
+                                <div key={index} style={{ border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', padding: '1rem', marginBottom: '1rem' }}>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem' }}>
+                                        <div>
+                                            <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Label</label>
+                                            <input type="text" value={option.label} onChange={(e) => handleDownloadOptionChange(index, 'label', e.target.value)} placeholder="Label" style={inputStyle} />
+                                        </div>
+                                        <div>
+                                            <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Value</label>
+                                            <input type="text" value={option.value} onChange={(e) => handleDownloadOptionChange(index, 'value', e.target.value)} placeholder="Value" style={inputStyle} />
+                                        </div>
+                                    </div>
+                                    <div style={{marginTop: '1rem', textAlign: 'right'}}>
+                                        <button type="button" onClick={() => removeDownloadOption(index)} style={{...deleteButtonStyle, padding: '8px'}}>Hapus Opsi</button>
+                                    </div>
+                                </div>
+                            ))}
+                            <button type="button" onClick={addDownloadOption} style={{...buttonSecondaryStyle, marginTop: '10px'}}>
+                                + Tambah Opsi Unduhan
+                            </button>
+                        </div>
+                    )}
+
                                             <select value={option.type} onChange={(e) => handleOptionChange(index, 'type', e.target.value)} style={inputStyle}>
                                                 <option>Text</option>
                                                 <option>Number</option>
@@ -257,9 +303,11 @@ const ApifyConfigManager = () => {
             return acc;
         }, {});
 
-        const actorToSave = { ...actorData, options, mapping: actorData.resultMapping };
+        const actorToSave = { ...actorData, options, mapping: actorData.resultMapping, downloadOptions: actorData.downloadOptions };
         delete actorToSave.additionalOptions;
         delete actorToSave.resultMapping;
+        delete actorToSave.__v; // Hapus field yang tidak perlu
+        delete actorToSave._id;  // Hapus field yang tidak perlu
 
         let updatedActors;
         if (editingActor) {

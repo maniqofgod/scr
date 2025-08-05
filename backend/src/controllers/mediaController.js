@@ -105,6 +105,16 @@ exports.downloadVideo = async (req, res, next) => {
         const originalFilename = item.title || item.id || 'video';
         const sanitizedFilename = originalFilename.replace(/[\\?%*:"|<>#]/g, '_').replace(/\s+/g, ' ') + '.mp4';
 
+        await prisma.downloadHistory.create({
+            data: {
+                platform: item.platform,
+                title: item.title,
+                url: item.url,
+                author: item.author,
+                filename: sanitizedFilename,
+                userId: req.user.id,
+            },
+        });
         res.download(filePath, sanitizedFilename, (err) => {
             if (err) {
                 console.error('Error saat mengirim file:', err);
@@ -115,6 +125,40 @@ exports.downloadVideo = async (req, res, next) => {
     } catch (error) {
         console.error('Error di controller downloadVideo:', error.message);
         res.status(error.status || 404).json({ message: error.message });
+    }
+};
+
+exports.redownloadFromHistory = async (req, res, next) => {
+    try {
+        const { historyId } = req.params;
+        const historyItem = await prisma.downloadHistory.findUnique({
+            where: { id: parseInt(historyId, 10) },
+        });
+
+        if (!historyItem) {
+            return res.status(404).json({ message: 'Riwayat unduhan tidak ditemukan.' });
+        }
+
+        // Otorisasi: Pastikan pengguna adalah pemilik atau admin
+        if (req.user.role !== 'admin' && historyItem.userId !== req.user.id) {
+            return res.status(403).json({ message: 'Akses ditolak.' });
+        }
+
+        console.log(`Memulai unduh ulang untuk URL: ${historyItem.url}`);
+        
+        // Kualitas 'best' digunakan untuk unduh ulang demi kesederhanaan
+        const filePath = await ytdlpService.downloadVideo(historyItem.url, 'best');
+        
+        res.download(filePath, historyItem.filename, (err) => {
+            if (err) {
+                console.error('Error saat mengirim file:', err);
+            }
+            ytdlpService.cleanupFile(filePath);
+        });
+
+    } catch (error) {
+        console.error('Error di controller redownloadFromHistory:', error.message);
+        res.status(error.status || 500).json({ message: 'Gagal mengunduh ulang file.' });
     }
 };
 
@@ -164,5 +208,50 @@ exports.previewVideo = async (req, res, next) => {
             ytdlpService.cleanupFile(filePath);
         }
         res.status(error.status || 404).json({ message: error.message });
+    }
+};
+exports.getDownloadHistory = async (req, res, next) => {
+    try {
+        const history = await prisma.downloadHistory.findMany({
+            where: {
+                userId: req.user.id,
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+        res.json(history);
+    } catch (error) {
+        console.error('Error di controller getDownloadHistory:', error.message);
+        res.status(500).json({ message: 'Gagal mengambil riwayat unduhan.' });
+    }
+};
+
+exports.getAllDownloadHistory = async (req, res, next) => {
+    try {
+        const { userId } = req.query;
+        const whereClause = {};
+
+        if (userId) {
+            whereClause.userId = parseInt(userId, 10);
+        }
+
+        const history = await prisma.downloadHistory.findMany({
+            where: whereClause,
+            include: {
+                user: {
+                    select: {
+                        username: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: 'desc',
+            },
+        });
+        res.json(history);
+    } catch (error) {
+        console.error('Error di controller getAllDownloadHistory:', error.message);
+        res.status(500).json({ message: 'Gagal mengambil semua riwayat unduhan.' });
     }
 };

@@ -44,7 +44,8 @@ const ScrapeFileManager = ({ onFileSelect, initialFile }) => {
                 const url = `/data/files?username=${usernameToFetch}`;
                 console.log(`Fetching files from URL: ${url}`);
                 const response = await api.get(url);
-                setFiles(response.data);
+                const sortedFiles = response.data.sort((a, b) => b.localeCompare(a));
+                setFiles(sortedFiles);
             } catch (err) {
                 setError('Gagal memuat daftar file.');
                 setFiles([]);
@@ -86,13 +87,13 @@ const ScrapeFileManager = ({ onFileSelect, initialFile }) => {
                 // Re-fetch files for the current user
                 const usernameToFetch = user?.role === 'admin' ? selectedUser : user.username;
                 if (usernameToFetch) {
-                    // Duplicating fetch logic here is not ideal, but it's a quick fix
                     setLoading(true);
                     setError('');
                     try {
                         const url = `/data/files?username=${usernameToFetch}`;
                         const response = await api.get(url);
-                        setFiles(response.data);
+                        const sortedFiles = response.data.sort((a, b) => b.localeCompare(a));
+                        setFiles(sortedFiles);
                     } catch (err) {
                         setError('Gagal memuat daftar file.');
                         setFiles([]);

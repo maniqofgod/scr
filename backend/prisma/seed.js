@@ -7,8 +7,9 @@ async function main() {
   console.log('Memulai proses seeding...');
 
   // Hapus data lama (opsional, baik untuk pengembangan)
+  await prisma.apifyApiKey.deleteMany({});
   await prisma.user.deleteMany({});
-  console.log('Data pengguna lama dihapus.');
+  console.log('Data pengguna dan kunci API lama dihapus.');
 
   // Buat pengguna admin
   const salt = await bcrypt.genSalt(10);
@@ -33,6 +34,18 @@ async function main() {
     }
   });
   console.log('Pengguna biasa berhasil dibuat:', regularUser);
+
+  // Tambahkan kunci API Apify default
+  await prisma.apifyApiKey.create({
+    data: {
+      key: 'YOUR_APIFY_TOKEN', // Ganti dengan kunci API Apify Anda yang sebenarnya
+      isActive: true,
+      user: {
+        connect: { id: adminUser.id },
+      },
+    },
+  });
+  console.log('Kunci API Apify default berhasil ditambahkan.');
 
 
   console.log('Seeding selesai.');

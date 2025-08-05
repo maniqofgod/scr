@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import api from '../api/axiosConfig';
 import './CookieManager.css';
 
 const CookieManager = () => {
@@ -10,6 +11,26 @@ const CookieManager = () => {
     facebook: [],
   };
 
+  const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    const fetchCookies = async () => {
+      setLoading(true);
+      try {
+        const response = await api.get('/config/cookies');
+        // Pastikan setiap platform ada di state, bahkan jika kosong
+        const fetchedCookies = { ...initialCookies, ...response.data };
+        setCookies(fetchedCookies);
+      } catch (error) {
+        console.error('Gagal memuat cookies:', error);
+        setMessage('Gagal memuat cookie yang tersimpan.');
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCookies();
+  }, []);
   const [cookies, setCookies] = useState(initialCookies);
   const [inputValues, setInputValues] = useState({
     tiktok: '',
@@ -41,9 +62,19 @@ const CookieManager = () => {
     }));
   };
 
-  const handleSaveCookies = () => {
-    console.log("Menyimpan semua cookies:", cookies);
-    alert("Fungsi simpan semua cookie belum diimplementasikan dengan backend.");
+  const handleSaveCookies = async () => {
+    setLoading(true);
+    setMessage('');
+    try {
+      await api.post('/config/cookies', cookies);
+      setMessage('Cookie berhasil disimpan!');
+    } catch (error) {
+      console.error('Gagal menyimpan cookies:', error);
+      setMessage('Gagal menyimpan cookie. Lihat konsol untuk detail.');
+    } finally {
+      setLoading(false);
+      setTimeout(() => setMessage(''), 3000); // Hapus pesan setelah 3 detik
+    }
   };
 
   const platforms = [
@@ -71,6 +102,8 @@ const CookieManager = () => {
                 onChange={e => handleInputChange(platform.key, e.target.value)} 
               />
               <button onClick={() => handleAddCookie(platform.key)}>Tambah</button>
+        {loading && <p className="status-message">Menyimpan...</p>}
+        {message && <p className="status-message success">{message}</p>}
             </div>
 
             {cookies[platform.key].length > 0 && (

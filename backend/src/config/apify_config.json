@@ -6,6 +6,12 @@
       "actorId": "h7sDV53CddomktSi5",
       "inputKey": "searchQueries",
       "targetLabel": "URL Channel/Video atau Keyword",
+      "downloadOptions": [
+        {
+          "label": "Video (mp4)",
+          "value": "best"
+        }
+      ],
       "inputKeys": {
         "keyword": "searchQueries",
         "url": "startUrls"
@@ -16,7 +22,7 @@
         "url": "url",
         "webpage_url": "url",
         "title": "title",
-        "duration": "video.duration",
+        "duration": "duration",
         "author": "channelName",
         "play_count": "viewCount",
         "like_count": "likes",
@@ -26,12 +32,12 @@
         "maxResults": {
           "label": "Max VIDEO",
           "type": "number",
-          "default": 0
+          "default": ""
         },
         "maxResultStreams": {
           "label": "Max STREAMING",
           "type": "number",
-          "default": 0
+          "default": ""
         },
         "maxResultsShorts": {
           "label": "Max SHORTS",
@@ -46,6 +52,12 @@
       "actorId": "shu8hvrXbJbY3Eb9W",
       "inputKey": "usernames",
       "targetLabel": "URL Profil atau Username",
+      "downloadOptions": [
+        {
+          "label": "Video (mp4)",
+          "value": "best"
+        }
+      ],
       "inputKeys": {
         "keyword": "directUrls",
         "url": "directUrls"
@@ -55,11 +67,11 @@
         "id": "id",
         "url": "url",
         "webpage_url": "url",
-        "title": "caption",
-        "duration": "videoDuration",
-        "author": "ownerUsername",
-        "play_count": "videoViewCount",
-        "like_count": "likesCount",
+        "title": "title",
+        "duration": "duration",
+        "author": "author",
+        "play_count": "play_count",
+        "like_count": "like_count",
         "is_video_check": ""
       },
       "options": {
@@ -73,13 +85,7 @@
           "type": "Text",
           "default": "stories"
         }
-      },
-      "downloadOptions": [
-        {
-          "label": "Video (mp4)",
-          "value": "best"
-        }
-      ]
+      }
     },
     {
       "platformId": "instagram_hashtag",
@@ -87,6 +93,12 @@
       "actorId": "reGe1ST3OBgYZSsZJ",
       "inputKey": "startUrls",
       "targetLabel": "Hashtag Target (tanpa #)",
+      "downloadOptions": [
+        {
+          "label": "Video (mp4)",
+          "value": "best"
+        }
+      ],
       "inputKeys": {
         "keyword": "hashtags"
       },
@@ -95,11 +107,11 @@
         "id": "id",
         "url": "webVideoUrl",
         "webpage_url": "webVideoUrl",
-        "title": "raw.caption",
-        "duration": "videoMeta.duration",
-        "author": "authorMeta.name",
-        "play_count": "playCount",
-        "like_count": "diggCount",
+        "title": "title",
+        "duration": "duration",
+        "author": "author",
+        "play_count": "play_count",
+        "like_count": "like_count",
         "is_video_check": ""
       },
       "options": {
@@ -113,13 +125,7 @@
           "type": "hidden",
           "default": "posts"
         }
-      },
-      "downloadOptions": [
-        {
-          "label": "Video (mp4)",
-          "value": "best"
-        }
-      ]
+      }
     },
     {
       "actorId": "GdWCkxBtKWOsKjdch",
@@ -174,28 +180,6 @@
       "actorId": "GdWCkxBtKWOsKjdch",
       "inputKey": "hashtags",
       "targetLabel": "Hashtag Target (tanpa #)",
-      "inputKeys": {
-        "keyword": "hashtags"
-      },
-      "inputType": "keyword",
-      "mapping": {
-        "id": "id",
-        "url": "webVideoUrl",
-        "webpage_url": "webVideoUrl",
-        "title": "text",
-        "duration": "videoMeta.duration",
-        "author": "raw.authorMeta.name",
-        "play_count": "playCount",
-        "like_count": "diggCount",
-        "is_video_check": ""
-      },
-      "options": {
-        "resultsPerPage": {
-          "label": "Max Video",
-          "type": "number",
-          "default": 10
-        }
-      },
       "downloadOptions": [
         {
           "label": "Video (Watermark)",
@@ -209,7 +193,29 @@
           "label": "Audio (mp3)",
           "value": "mp3"
         }
-      ]
+      ],
+      "inputKeys": {
+        "keyword": "hashtags"
+      },
+      "inputType": "keyword",
+      "mapping": {
+        "id": "id",
+        "url": "webVideoUrl",
+        "webpage_url": "webVideoUrl",
+        "title": "raw.text",
+        "duration": "raw.videoMeta.duration",
+        "author": "raw.authorMeta.name",
+        "play_count": "raw.playCount",
+        "like_count": "raw.diggCount",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsPerPage": {
+          "label": "Max Video",
+          "type": "number",
+          "default": 10
+        }
+      }
     },
     {
       "platformId": "facebook",
@@ -217,28 +223,6 @@
       "actorId": "5CvjfVGyTzrrG3sWx",
       "inputKey": "startUrls",
       "targetLabel": "URL Halaman Facebook",
-      "inputKeys": {
-        "url": "startUrls"
-      },
-      "inputType": "url",
-      "mapping": {
-        "id": "id",
-        "url": "url",
-        "webpage_url": "url",
-        "title": "text",
-        "duration": "duration",
-        "author": "video_owner.name",
-        "play_count": "play_coun",
-        "like_count": "like_count",
-        "is_video_check": ""
-      },
-      "options": {
-        "resultsLimit": {
-          "label": "Max Post",
-          "type": "number",
-          "default": 10
-        }
-      },
       "downloadOptions": [
         {
           "label": "Video SD (mp4)",
@@ -248,7 +232,29 @@
           "label": "Video HD (mp4)",
           "value": "hd"
         }
-      ]
+      ],
+      "inputKeys": {
+        "url": "startUrls"
+      },
+      "inputType": "url",
+      "mapping": {
+        "id": "id",
+        "url": "webpage_url",
+        "webpage_url": "webpage_url",
+        "title": "title",
+        "duration": "duration",
+        "author": "author",
+        "play_count": "play_count",
+        "like_count": "like_count",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsLimit": {
+          "label": "Max Post",
+          "type": "number",
+          "default": 10
+        }
+      }
     },
     {
       "actorId": "uudPCDtUwsNp6n9ib",

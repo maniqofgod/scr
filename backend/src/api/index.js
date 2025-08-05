@@ -28,6 +28,7 @@ router.use('/media', mediaRoutes);
 router.use('/keys', keyRoutes);
 // Rute untuk konfigurasi
 router.use('/config', configRoutes);
+router.use('/users', userRoutes);
 
 // Rute /admin/users yang lama bisa dihapus jika sudah ditangani di admin.js
 // router.use('/admin/users', userRoutes); // Baris ini digantikan oleh router.use('/admin', adminRoutes);

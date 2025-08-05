@@ -5,13 +5,15 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   server: {
-    port: 5033, // Port untuk server pengembangan frontend
-    strictPort: true, // Gagal jika port sudah digunakan, jangan coba port lain
+    port: 3033,
+    strictPort: true,
+    allowedHosts: ['scraper.1337.edu.pl'],
+    hmr: false,
+    
     proxy: {
-      // Proxy permintaan yang dimulai dengan /api ke server backend
       '/api': {
-        target: 'http://localhost:3033', // Mengubah target ke localhost
-        changeOrigin: true, // Diperlukan untuk virtual host
+        target: 'http://localhost:5033',
+        changeOrigin: true,
         secure: false,
       },
     },
