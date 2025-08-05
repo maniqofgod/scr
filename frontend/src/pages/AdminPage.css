@@ -1,0 +1,56 @@
+.admin-page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem; /* Mengurangi jarak antar elemen utama */
+}
+
+.admin-page header {
+  margin-bottom: 0; /* Hapus margin bawah dari header */
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.admin-page h1 {
+  margin: 0 0 0.5rem 0;
+  color: var(--text-color);
+  font-size: 2rem;
+  text-shadow: 0 0 5px rgba(255,255,255,0.2);
+}
+
+.admin-page p {
+    color: var(--text-color-secondary);
+}
+
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
+  padding: 0 1rem;
+}
+
+.tab-button {
+  padding: 12px 20px;
+  cursor: pointer;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-color-secondary);
+  font-size: 1rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  margin-bottom: -1px; /* Agar border bawah menyatu dengan border container */
+}
+
+.tab-button:hover {
+  color: var(--text-color);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.tab-button.active {
+  color: var(--accent-color);
+  border-bottom-color: var(--accent-color);
+}
+
+.admin-content {
+  padding: 1rem;
+}

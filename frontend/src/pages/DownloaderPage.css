@@ -1,0 +1,34 @@
+.downloader-page {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 100px); /* Sesuaikan 100px dengan tinggi header/navbar Anda */
+}
+
+.downloader-content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    flex-grow: 1;
+    overflow: hidden; /* Penting untuk membatasi tinggi */
+}
+
+/* Target komponen VideoList secara spesifik */
+.downloader-content > .video-list-container {
+    flex-grow: 1; /* Buat VideoList mengisi ruang yang tersedia */
+    overflow-y: auto; /* Pindahkan scroll utama ke sini jika perlu */
+}
+
+.download-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    flex-shrink: 0; /* Mencegah kontrol unduhan menyusut */
+}
+
+.quality-selection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

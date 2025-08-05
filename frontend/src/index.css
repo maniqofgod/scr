@@ -1,0 +1,95 @@
+/* Reset default styles */
+body, h1, h2, h3, p, ul, li {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background-color: #1a1a1a;
+  color: #e0e0e0;
+}
+
+:root {
+  --primary-color: #646cff;
+  --primary-hover-color: #747bff;
+  --danger-color: #ff4d4f;
+  --danger-hover-color: #ff7875;
+  --background-color: #1a1a1a;
+  --component-background: rgba(30, 30, 30, 0.7);
+  --text-color: #e0e0e0;
+  --text-color-secondary: #b3b3b3;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --glass-blur: blur(10px);
+  --sidebar-width: 250px;
+  --header-height: 64px;
+}
+
+/* Gaya Input Global */
+.input-base,
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+  padding: 8px 12px;
+  background-color: rgba(0,0,0,0.3);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-family: inherit; /* Mewarisi font dari parent */
+}
+
+/* Gaya Tombol Global */
+.button-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 4px;
+  transition: background-color 0.3s, border-color 0.3s;
+  text-decoration: none;
+}
+
+.button-primary {
+  background-color: var(--primary-color);
+  color: #fff;
+}
+.button-primary:hover {
+  background-color: var(--primary-hover-color);
+}
+.button-primary:disabled {
+  background-color: #4a4a4a;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.button-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.button-secondary:disabled {
+  background-color: rgba(74, 74, 74, 0.5);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.5);
+  cursor: not-allowed;
+}
+
+.button-danger {
+  background-color: rgba(255, 77, 79, 0.2);
+  color: var(--danger-color);
+  border: 1px solid rgba(255, 77, 79, 0.5);
+}
+.button-danger:hover {
+  background-color: rgba(255, 77, 79, 0.3);
+  border-color: var(--danger-color);
+}

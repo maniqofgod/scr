@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite" // Ganti ke "postgresql" jika menggunakan PostgreSQL
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  passwordHash  String
+  role          String   @default("user") // "user" atau "admin"
+  createdAt     DateTime @default(now())
+  apifyApiKeys  ApifyApiKey[] // Relasi ke kunci API Apify milik pengguna
+  scrapeHistory ScrapeHistory[]
+}
+
+model ApifyApiKey {
+  id             Int       @id @default(autoincrement())
+  key            String    @unique
+  isActive       Boolean   @default(false)
+  isValid        Boolean?  // Status validasi: true, false, atau null (belum dicek)
+  lastValidated  DateTime? // Kapan terakhir divalidasi
+  createdAt      DateTime  @default(now())
+  userId         Int       // Kunci asing untuk relasi dengan User
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Model baru untuk menyimpan riwayat tugas scrape
+model ScrapeHistory {
+  id              Int      @id @default(autoincrement())
+  jobId           String   @unique
+  status          String   // e.g., 'completed', 'failed'
+  platform        String
+  target          String
+  resultFileName  String?
+  createdAt       DateTime @default(now())
+  completedAt     DateTime @default(now())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VideoMetadata {
+  id        Int      @id @default(autoincrement())
+  url       String
+  quality   String
+  filesize  BigInt // Menggunakan BigInt untuk ukuran file yang besar
+  createdAt DateTime @default(now())
+
+  @@unique([url, quality]) // Kombinasi URL dan kualitas harus unik
+}

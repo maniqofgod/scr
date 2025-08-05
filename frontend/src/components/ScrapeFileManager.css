@@ -1,0 +1,63 @@
+.scrape-file-manager {
+    margin-top: 1.5rem;
+}
+
+.scrape-file-manager h3 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1rem; /* Perkecil font judul */
+}
+
+.file-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.file-dropdown {
+    flex-grow: 1;
+    padding: 0.6rem; /* Sesuaikan padding */
+    background-color: var(--background-color);
+    border: 1px solid var(--border-color);
+    color: var(--text-color);
+    border-radius: 4px;
+    font-size: 0.85rem; /* Perkecil font dropdown */
+}
+
+.button-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.button-base {
+    padding: 0.6rem 1.2rem; /* Sesuaikan padding */
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s;
+    font-size: 0.85rem; /* Perkecil font tombol */
+}
+
+.button-load {
+    background-color: var(--accent-color);
+    color: white;
+}
+
+.button-load:hover {
+    background-color: #0056b3;
+}
+
+.button-delete {
+    background-color: #dc3545;
+    color: white;
+}
+
+.button-delete:hover {
+    background-color: #c82333;
+}
+
+.error-text {
+    color: #ff8c8c;
+    margin-top: 0.5rem;
+}

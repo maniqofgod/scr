@@ -1,0 +1,288 @@
+{
+  "actors": [
+    {
+      "platformId": "youtube",
+      "displayName": "YouTube",
+      "actorId": "h7sDV53CddomktSi5",
+      "inputKey": "searchQueries",
+      "targetLabel": "URL Channel/Video atau Keyword",
+      "inputKeys": {
+        "keyword": "searchQueries",
+        "url": "startUrls"
+      },
+      "inputType": "any",
+      "mapping": {
+        "id": "id",
+        "url": "url",
+        "webpage_url": "url",
+        "title": "title",
+        "duration": "video.duration",
+        "author": "channelName",
+        "play_count": "viewCount",
+        "like_count": "likes",
+        "is_video_check": null
+      },
+      "options": {
+        "maxResults": {
+          "label": "Max VIDEO",
+          "type": "number",
+          "default": 0
+        },
+        "maxResultStreams": {
+          "label": "Max STREAMING",
+          "type": "number",
+          "default": 0
+        },
+        "maxResultsShorts": {
+          "label": "Max SHORTS",
+          "type": "number",
+          "default": 10
+        }
+      }
+    },
+    {
+      "platformId": "instagram_profile",
+      "displayName": "Instagram (Profile)",
+      "actorId": "shu8hvrXbJbY3Eb9W",
+      "inputKey": "usernames",
+      "targetLabel": "URL Profil atau Username",
+      "inputKeys": {
+        "keyword": "directUrls",
+        "url": "directUrls"
+      },
+      "inputType": "any",
+      "mapping": {
+        "id": "id",
+        "url": "url",
+        "webpage_url": "url",
+        "title": "caption",
+        "duration": "videoDuration",
+        "author": "ownerUsername",
+        "play_count": "videoViewCount",
+        "like_count": "likesCount",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsLimit": {
+          "label": "Max Post",
+          "type": "number",
+          "default": 10
+        },
+        "resultsType": {
+          "label": "",
+          "type": "Text",
+          "default": "stories"
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video (mp4)",
+          "value": "best"
+        }
+      ]
+    },
+    {
+      "platformId": "instagram_hashtag",
+      "displayName": "Instagram (Hashtag)",
+      "actorId": "reGe1ST3OBgYZSsZJ",
+      "inputKey": "startUrls",
+      "targetLabel": "Hashtag Target (tanpa #)",
+      "inputKeys": {
+        "keyword": "hashtags"
+      },
+      "inputType": "keyword",
+      "mapping": {
+        "id": "id",
+        "url": "webVideoUrl",
+        "webpage_url": "webVideoUrl",
+        "title": "raw.caption",
+        "duration": "videoMeta.duration",
+        "author": "authorMeta.name",
+        "play_count": "playCount",
+        "like_count": "diggCount",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsLimit": {
+          "label": "Max Post",
+          "type": "number",
+          "default": 10
+        },
+        "resultsType": {
+          "label": "",
+          "type": "hidden",
+          "default": "posts"
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video (mp4)",
+          "value": "best"
+        }
+      ]
+    },
+    {
+      "actorId": "GdWCkxBtKWOsKjdch",
+      "displayName": "TikTok (Profile)",
+      "platformId": "tiktok_profile",
+      "targetLabel": "URL Profile atau Username",
+      "inputKeys": {
+        "keyword": "profiles",
+        "url": "profiles"
+      },
+      "inputType": "any",
+      "mapping": {
+        "id": "id",
+        "url": "video.playAddr",
+        "webpage_url": "webVideoUrl",
+        "title": "desc",
+        "duration": "videoMeta.duration",
+        "author": "authorMeta.name",
+        "play_count": "stats.playCount",
+        "like_count": "stats.diggCount"
+      },
+      "options": {
+        "resultsPerPage": {
+          "label": "Max Video",
+          "type": "number",
+          "default": 100
+        },
+        "proxyCountryCode": {
+          "label": "Kode Negara",
+          "type": "text",
+          "default": ""
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video (Watermark)",
+          "value": "watermark"
+        },
+        {
+          "label": "Video (No Watermark)",
+          "value": "no_watermark"
+        },
+        {
+          "label": "Audio (mp3)",
+          "value": "mp3"
+        }
+      ]
+    },
+    {
+      "platformId": "tiktok_hashtag",
+      "displayName": "TikTok (Hashtag)",
+      "actorId": "GdWCkxBtKWOsKjdch",
+      "inputKey": "hashtags",
+      "targetLabel": "Hashtag Target (tanpa #)",
+      "inputKeys": {
+        "keyword": "hashtags"
+      },
+      "inputType": "keyword",
+      "mapping": {
+        "id": "id",
+        "url": "webVideoUrl",
+        "webpage_url": "webVideoUrl",
+        "title": "text",
+        "duration": "videoMeta.duration",
+        "author": "raw.authorMeta.name",
+        "play_count": "playCount",
+        "like_count": "diggCount",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsPerPage": {
+          "label": "Max Video",
+          "type": "number",
+          "default": 10
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video (Watermark)",
+          "value": "watermark"
+        },
+        {
+          "label": "Video (No Watermark)",
+          "value": "no_watermark"
+        },
+        {
+          "label": "Audio (mp3)",
+          "value": "mp3"
+        }
+      ]
+    },
+    {
+      "platformId": "facebook",
+      "displayName": "Facebook",
+      "actorId": "5CvjfVGyTzrrG3sWx",
+      "inputKey": "startUrls",
+      "targetLabel": "URL Halaman Facebook",
+      "inputKeys": {
+        "url": "startUrls"
+      },
+      "inputType": "url",
+      "mapping": {
+        "id": "id",
+        "url": "url",
+        "webpage_url": "url",
+        "title": "text",
+        "duration": "duration",
+        "author": "video_owner.name",
+        "play_count": "play_coun",
+        "like_count": "like_count",
+        "is_video_check": ""
+      },
+      "options": {
+        "resultsLimit": {
+          "label": "Max Post",
+          "type": "number",
+          "default": 10
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video SD (mp4)",
+          "value": "sd"
+        },
+        {
+          "label": "Video HD (mp4)",
+          "value": "hd"
+        }
+      ]
+    },
+    {
+      "actorId": "uudPCDtUwsNp6n9ib",
+      "displayName": "Douyin",
+      "platformId": "douyin",
+      "targetLabel": "Keyword atau Hashtag",
+      "inputKey": "searchTermsOrHashtags",
+      "mapping": {
+        "id": "id",
+        "url": "url",
+        "webpage_url": "url",
+        "title": "text",
+        "duration": "videoMeta.duration",
+        "author": "authorMeta.name",
+        "play_count": "statistics.diggCount",
+        "like_count": "statistics.collectCount"
+      },
+      "options": {
+        "maxItemsPerUrl": {
+          "label": "Max Item",
+          "type": "number",
+          "default": 50
+        }
+      },
+      "downloadOptions": [
+        {
+          "label": "Video (Watermark)",
+          "value": "watermark"
+        },
+        {
+          "label": "Video (No Watermark)",
+          "value": "no_watermark"
+        }
+      ]
+    }
+  ]
+}

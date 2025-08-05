@@ -1,0 +1,17 @@
+.app-layout {
+  display: flex;
+  background-color: var(--background-color);
+  color: var(--text-color);
+  background-image: url('https://www.transparenttextures.com/patterns/stardust.png');
+  min-height: 100vh; /* Pastikan layout mengisi seluruh tinggi layar */
+}
+
+.main-content {
+  margin-left: var(--sidebar-width);
+  flex-grow: 1;
+  padding: 2rem; /* Pindahkan padding ke sini */
+  width: calc(100% - var(--sidebar-width));
+  overflow-y: auto; /* Aktifkan scroll jika konten melebihi tinggi */
+}
+
+/* Hapus .content-area karena tidak lagi diperlukan */
