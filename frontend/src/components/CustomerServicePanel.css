@@ -1,0 +1,279 @@
+.cs-panel {
+  padding: 20px;
+  max-width: 100%;
+}
+
+.cs-header {
+  margin-bottom: 30px;
+}
+
+.cs-header h3 {
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.cs-header p {
+  color: #666;
+  margin: 0;
+}
+
+.cs-content {
+  display: flex;
+  gap: 20px;
+  height: 600px;
+}
+
+.messages-list {
+  flex: 1;
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  overflow-y: auto;
+}
+
+.messages-list h4 {
+  margin: 0 0 20px 0;
+  color: #333;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 10px;
+}
+
+.message-item {
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #f8f9fa;
+}
+
+.message-item:hover {
+  background: #e9ecef;
+  border-color: #007bff;
+}
+
+.message-item.selected {
+  background: #007bff;
+  color: white;
+  border-color: #007bff;
+}
+
+.message-item.selected .message-subject,
+.message-item.selected .message-preview,
+.message-item.selected .email {
+  color: white;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.message-info strong {
+  display: block;
+  font-size: 16px;
+}
+
+.email {
+  color: #666;
+  font-size: 14px;
+}
+
+.message-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.date {
+  font-size: 12px;
+  color: #666;
+}
+
+.message-subject {
+  font-weight: bold;
+  margin-bottom: 5px;
+  color: #333;
+}
+
+.message-preview {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.4;
+}
+
+.message-details {
+  flex: 1;
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+}
+
+.message-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #dee2e6;
+  padding-bottom: 15px;
+}
+
+.message-detail-header h4 {
+  margin: 0;
+  color: #333;
+}
+
+.message-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-resolve {
+  background: #28a745;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s;
+}
+
+.btn-resolve:hover:not(:disabled) {
+  background: #218838;
+}
+
+.btn-resolve:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+.message-thread {
+  flex: 1;
+  overflow-y: auto;
+  margin-bottom: 20px;
+}
+
+.original-message,
+.reply-message {
+  margin-bottom: 20px;
+  padding: 15px;
+  border-radius: 6px;
+}
+
+.original-message {
+  background: #f8f9fa;
+  border-left: 4px solid #007bff;
+}
+
+.reply-message.admin-reply {
+  background: #e7f3ff;
+  border-left: 4px solid #17a2b8;
+  margin-left: 20px;
+}
+
+.message-author {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.message-author strong {
+  color: #333;
+}
+
+.message-date {
+  font-size: 12px;
+  color: #666;
+}
+
+.message-content {
+  line-height: 1.6;
+  color: #333;
+}
+
+.reply-section {
+  border-top: 1px solid #dee2e6;
+  padding-top: 20px;
+}
+
+.reply-section h5 {
+  margin: 0 0 15px 0;
+  color: #333;
+}
+
+.reply-section textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  resize: vertical;
+  font-family: inherit;
+  margin-bottom: 10px;
+}
+
+.btn-reply {
+  background: #007bff;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s;
+}
+
+.btn-reply:hover:not(:disabled) {
+  background: #0056b3;
+}
+
+.btn-reply:disabled {
+  background: #6c757d;
+  cursor: not-allowed;
+}
+
+.no-selection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #666;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .cs-content {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .messages-list,
+  .message-details {
+    flex: none;
+    height: 400px;
+  }
+
+  .message-detail-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+}

@@ -1,4 +1,5 @@
 const { ApifyClient } = require('apify-client');
+const axios = require('axios');
 const prisma = require('../config/db');
 
 /**
@@ -42,13 +43,36 @@ const getScrapeStatus = async (runId) => {
   }
 };
 
-const getScrapeResults = async (datasetId) => {
+const getScrapeResults = async (runId) => {
   try {
     const client = await getApiClient();
-    const { items } = await client.dataset(datasetId).listItems();
-    return items;
+
+    // Dapatkan info run untuk mendapatkan defaultDatasetId
+    const run = await client.run(runId).get();
+    if (run.status !== 'SUCCEEDED') {
+      throw new Error(`Run belum selesai. Status: ${run.status}`);
+    }
+
+    const defaultDatasetId = run.defaultDatasetId;
+    console.log(`Default Dataset ID: ${defaultDatasetId}`);
+
+    // Dapatkan info dataset untuk mendapatkan itemsPublicUrl
+    const dataset = await client.dataset(defaultDatasetId).get();
+    const itemsPublicUrl = dataset.itemsPublicUrl;
+    console.log(`Items Public URL: ${itemsPublicUrl}`);
+
+    // Fetch data dari itemsPublicUrl
+    const response = await axios.get(itemsPublicUrl);
+    const items = response.data;
+    console.log(`Berhasil mengambil ${items.length} item dari itemsPublicUrl`);
+
+    // Return object dengan itemsPublicUrl untuk mapping konsisten
+    return {
+      itemsPublicUrl,
+      items
+    };
   } catch (error) {
-    console.error(`Gagal mengambil hasil dari Dataset ID ${datasetId}:`, error);
+    console.error(`Gagal mengambil hasil dari Run ID ${runId}:`, error);
     throw new Error('Gagal mengambil hasil scraping.');
   }
 };

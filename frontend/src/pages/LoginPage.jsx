@@ -6,7 +6,7 @@ const LoginPage = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const { login } = useAuth();
+  const { login, logout, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -17,15 +17,31 @@ const LoginPage = () => {
     setError('');
     const success = await login(username, password);
     if (success) {
-      navigate(from, { replace: true });
+      // Jika sudah login sebelumnya, setelah login ulang redirect ke dashboard
+      if (isAuthenticated) {
+        navigate('/', { replace: true });
+      } else {
+        navigate(from, { replace: true });
+      }
     } else {
       setError('Login gagal. Periksa kembali username dan password Anda.');
     }
   };
 
+  // Always show login form, but show message if already authenticated
+  const alreadyLoggedInMessage = isAuthenticated ? (
+    <div style={{ marginBottom: '1rem', padding: '1rem', backgroundColor: '#444', borderRadius: '4px' }}>
+      <p style={{ color: '#fff', margin: 0 }}>
+        Anda sudah login sebagai: <strong>{user.username}</strong> ({user.role}).
+        Anda dapat login ulang untuk mengganti akun atau memperbarui sesi.
+      </p>
+    </div>
+  ) : null;
+
   return (
     <div style={containerStyle}>
       <h2>Login</h2>
+      {alreadyLoggedInMessage}
       <form onSubmit={handleSubmit} style={formStyle}>
         <div style={inputGroupStyle}>
           <label htmlFor="username">Username</label>
@@ -99,5 +115,6 @@ const buttonStyle = {
 const errorStyle = {
     color: '#ff6b6b',
 };
+
 
 export default LoginPage;

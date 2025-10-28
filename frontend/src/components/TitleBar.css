@@ -1,0 +1,68 @@
+.title-bar {
+  height: 32px;
+  background-color: #2c3e50;
+  color: white;
+  display: flex;
+  align-items: center;
+  -webkit-app-region: drag;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+}
+
+.title-bar-content {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 16px;
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 500;
+  user-select: none;
+}
+
+.title-bar-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.title-bar-button {
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: none;
+  color: white;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  -webkit-app-region: no-drag;
+  transition: background-color 0.2s;
+}
+
+.title-bar-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.title-bar-button.minimize:hover {
+  background-color: rgba(255, 255, 0, 0.2);
+}
+
+.title-bar-button.close:hover {
+  background-color: rgba(255, 0, 0, 0.3);
+}
+
+/* Adjust main content to account for title bar */
+.app-layout {
+  padding-top: 32px;
+}
+
+.main-content {
+  padding-top: 0;
+}

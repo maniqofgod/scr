@@ -12,7 +12,7 @@ exports.getScraperConfig = async (req, res, next) => {
   try {
     const data = await fs.readFile(APIFY_CONFIG_PATH, 'utf-8');
     const config = JSON.parse(data);
-    res.json(config.actors || []);
+    res.json(config.actors.filter(actor => actor.isActive) || []);
   } catch (error) {
     if (error.code === 'ENOENT') {
       return res.json([]);
@@ -158,7 +158,7 @@ exports.deleteHistory = async (req, res, next) => {
 exports.getActiveTasks = async (req, res, next) => {
   try {
     const jobs = await scrapeQueue.getJobs(['active', 'waiting', 'delayed']);
-    
+
     // Filter jobs for the current user
     const userJobs = jobs.filter(job => job.data.username === req.user.username);
 
@@ -177,6 +177,44 @@ exports.getActiveTasks = async (req, res, next) => {
 
     res.json(tasks);
   } catch (error) {
+    next(error);
+  }
+};
+
+// Fungsi baru untuk mendapatkan videolist sesuai mapping
+exports.getVideoList = async (req, res, next) => {
+  try {
+    const { filename, actorId } = req.query;
+    const username = req.user.username;
+
+    if (!filename || !actorId || filename.includes('..')) {
+      return res.status(400).json({ message: 'Filename dan actorId diperlukan, dan filename tidak valid.' });
+    }
+
+    const filePath = path.join(BASE_OUTPUT_DIR, username, filename);
+
+    const rawData = await fs.readFile(filePath, 'utf-8');
+    const items = JSON.parse(rawData);
+
+    // Load apify config to get mapping
+    const config = await fs.readFile(APIFY_CONFIG_PATH, 'utf-8');
+    const apifyConfig = JSON.parse(config);
+    const actorConfig = apifyConfig.actors.find(a => a.actorId === actorId);
+
+    if (!actorConfig) {
+      return res.status(400).json({ message: 'Konfigurasi actor tidak ditemukan.' });
+    }
+
+    // Normalize data using mapping
+    const { normalizeApifyData } = require('../services/dataParser');
+    const normalizedData = normalizeApifyData(items, actorConfig, actorConfig.platformId);
+
+    res.json(normalizedData);
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+        return res.status(404).json({ message: 'File tidak ditemukan.' });
+    }
+    console.error("Gagal memproses videolist:", error);
     next(error);
   }
 };

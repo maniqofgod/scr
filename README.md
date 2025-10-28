@@ -1,216 +1,338 @@
-# Proyek: Video Scraper & Downloader (Full-Stack)
+# Video Scraper & Downloader - cPanel Deployment Guide
 
-## 1. Ringkasan Proyek
+Aplikasi scraper video lengkap dengan interface web modern untuk scraping dan mendownload video dari berbagai platform media sosial.
 
-Aplikasi ini adalah versi full-stack JavaScript dari "Video Scraper & Downloader". Aplikasi ini menyediakan antarmuka web untuk mengelola konfigurasi scraper, menjalankan proses scraping, mengelola hasil, dan mengunduh video dari berbagai platform.
+## 🚀 Quick Start (Development)
 
-- **Backend**: Node.js + Express.js, Prisma, JWT
-- **Frontend**: React + Vite
-- **Database**: SQLite (default untuk pengembangan), PostgreSQL/MySQL (direkomendasikan untuk produksi)
-- **Manajemen Tugas**: BullMQ dengan Redis
-- **Layanan Eksternal**: Apify untuk scraping, `yt-dlp` untuk download
+### Prerequisites
+- Node.js 16+
+- npm atau yarn
+- Redis (untuk queue system)
 
-## 2. Arsitektur
+### Instalasi
+```bash
+# Clone repository
+git clone <your-repo-url>
+cd video-scraper
 
-- `backend/`: REST API berbasis Express.js yang menangani semua logika bisnis.
-- `frontend/`: Single Page Application (SPA) berbasis React yang menjadi antarmuka pengguna.
+# Install dependencies
+npm install
 
-## 3. Prasyarat Lokal (Pengembangan)
+# Setup database
+cd backend
+npx prisma migrate dev
+npx prisma generate
 
-- **Node.js** (v18 atau lebih baru)
-- **npm**
-- **Git**
-- **yt-dlp**: [Instruksi Instalasi](https://github.com/yt-dlp/yt-dlp#installation)
-- **FFmpeg**: Diperlukan oleh `yt-dlp` (`sudo apt install ffmpeg`).
-- **Redis**: Diperlukan oleh BullMQ.
+# Jalankan development server
+npm run dev
+```
 
-## 4. Instalasi Lokal (Pengembangan)
+## 🌐 **Production Deployment ke cPanel**
 
-1.  **Kloning Repositori**
-    ```bash
-    git clone <url-repositori-anda> video-scraper-js
-    cd video-scraper-js
-    ```
+### Step 1: Persiapan File
 
-2.  **Konfigurasi Backend**
-    - Pindah ke direktori `backend`: `cd backend`
-    - Buat file `.env` dan isi variabel berikut:
-      ```env
-      # Ganti dengan URL koneksi database Anda (PostgreSQL/MySQL direkomendasikan untuk produksi)
-      DATABASE_URL="file:./prisma/dev.db"
-      
-      # Port untuk server backend
-      PORT=3033
-      
-      # Kunci rahasia untuk JWT (ganti dengan string acak yang kuat)
-      JWT_SECRET="your-super-secret-and-long-jwt-key"
-      JWT_EXPIRES_IN="1d"
-      
-      # Token API dari akun Apify Anda
-      APIFY_TOKEN="your-apify-token"
-      
-      # Konfigurasi Redis
-      REDIS_HOST="127.0.0.1"
-      REDIS_PORT=6379
-      ```
+#### 1.1 Build Frontend untuk Production
+```bash
+cd frontend
+npm run build
+```
 
-3.  **Instalasi & Setup Backend**
-    ```bash
-    npm install
-    npx prisma migrate dev --name init
-    npx prisma db seed
-    ```
+#### 1.2 Setup PM2 untuk Production
+```bash
+# Install PM2 globally
+npm install -g pm2
 
-4.  **Instalasi Frontend**
-    - Pindah ke direktori `frontend`: `cd ../frontend`
-    - Instal dependensi: `npm install`
+# Buat ecosystem file untuk PM2
+nano ecosystem.config.js
+```
 
-## 5. Menjalankan Aplikasi (Lokal)
+**Isi ecosystem.config.js:**
+```javascript
+module.exports = {
+  apps: [
+    {
+      name: 'video-scraper-backend',
+      script: 'src/server.js',
+      instances: 1,
+      exec_mode: 'fork',
+      env: {
+        NODE_ENV: 'production',
+        PORT: 3002
+      },
+      error_log: './logs/err.log',
+      out_log: './logs/out.log',
+      log_log: './logs/combined.log',
+      time: true
+    }
+  ]
+};
+```
 
-Anda perlu menjalankan tiga proses di terminal terpisah:
+### Step 2: Upload ke cPanel
 
-1.  **Jalankan Redis Server**.
-2.  **Jalankan Backend & Worker** (dari direktori `backend/`):
-    - Server API: `npm run dev`
-    - Worker: `node src/workers/scrapeWorker.js`
-3.  **Jalankan Frontend** (dari direktori `frontend/`):
-    - `npm run dev`
-    - Aplikasi akan dapat diakses di `http://localhost:5033`.
+#### 2.1 Upload via File Manager atau FTP
+- Upload seluruh folder project ke `public_html` atau subdomain
+- Atau buat folder terpisah: `public_html/scraper/`
+
+#### 2.2 File Structure setelah Upload:
+```
+public_html/scraper/
+├── backend/
+│   ├── src/
+│   ├── node_modules/
+│   ├── package.json
+│   ├── ecosystem.config.js
+│   ├── prisma/
+│   └── data/
+├── frontend/
+│   ├── dist/ (hasil build)
+│   ├── node_modules/
+│   └── package.json
+└── logs/
+```
+
+### Step 3: Setup Environment Variables
+
+#### 3.1 Buat .env file
+```bash
+cd backend
+nano .env
+```
+
+**Isi .env:**
+```env
+NODE_ENV=production
+PORT=3002
+DATABASE_URL="file:./dev.db"
+
+# JWT Secret (generate random string)
+JWT_SECRET="your-super-secret-jwt-key-here"
+
+# Redis untuk cPanel (jika tersedia)
+REDIS_URL="redis://localhost:6379"
+
+# Apify API Key (dapatkan dari https://console.apify.com/)
+APIFY_API_KEY="your-apify-api-key"
+
+# Session Secret
+SESSION_SECRET="your-session-secret"
+```
+
+#### 3.2 Setup Database
+```bash
+# Migrate database
+npx prisma migrate deploy
+npx prisma generate
+```
+
+### Step 4: Setup Node.js di cPanel
+
+#### 4.1 Via cPanel Application Manager
+1. Login ke cPanel
+2. Cari **"Setup Node.js App"** atau **"Application Manager"**
+3. Create New Application:
+   - **Application root**: `/home/username/public_html/scraper/backend`
+   - **Application URL**: `scraper.yourdomain.com` atau `yourdomain.com/scraper`
+   - **Application startup file**: `src/server.js`
+   - **Node.js version**: 16+ (pilih yang tersedia)
+
+#### 4.2 Via Terminal SSH (Alternatif)
+```bash
+# Masuk ke SSH cPanel
+ssh username@yourdomain.com
+
+# Install PM2 jika belum ada
+npm install -g pm2
+
+# Jalankan aplikasi
+cd public_html/scraper/backend
+pm2 start ecosystem.config.js
+pm2 save
+pm2 startup
+```
+
+### Step 5: Setup Frontend Static Files
+
+#### 5.1 Via .htaccess (Apache)
+Buat file `.htaccess` di root frontend:
+```apache
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+```
+
+#### 5.2 Configure Reverse Proxy (Opsional)
+Untuk subdomain dedicated:
+```apache
+# .htaccess di public_html/scraper/
+RewriteEngine On
+RewriteRule ^api/(.*) http://localhost:3002/api/$1 [P,L]
+RewriteRule ^(.*) /scraper/frontend/dist/$1 [L]
+```
+
+### Step 6: Setup SSL (HTTPS)
+
+#### 6.1 Via cPanel AutoSSL
+1. Masuk ke cPanel
+2. Cari **"SSL/TLS"**
+3. Klik **"Manage SSL sites"**
+4. Pilih domain dan generate certificate
+
+### Step 7: Database Setup
+
+#### 7.1 Untuk SQLite (Default)
+```bash
+# Pastikan folder data memiliki permission write
+chmod 755 data/
+chmod 644 data/*.db
+```
+
+#### 7.2 Untuk MySQL/MariaDB (Alternatif)
+```sql
+-- Buat database di phpMyAdmin/cPanel
+CREATE DATABASE video_scraper;
+```
+
+Update `.env`:
+```env
+DATABASE_URL="mysql://username:password@localhost:3306/video_scraper"
+```
+
+### Step 8: Setup Cron Jobs (Opsional)
+
+#### 8.1 Cleanup Old Files
+```bash
+# Via cPanel Cron Jobs
+# Jalankan setiap hari jam 2 pagi
+0 2 * * * cd /home/username/public_html/scraper/backend && npm run cleanup
+```
+
+#### 8.2 Backup Database
+```bash
+# Backup harian
+0 3 * * * cp /home/username/public_html/scraper/backend/data/dev.db /home/username/backups/scraper_$(date +\%Y\%m\%d).db
+```
+
+### Step 9: Setup File Permissions
+
+```bash
+# Set proper permissions
+chmod -R 755 public_html/scraper/
+chmod -R 777 public_html/scraper/backend/data/
+chmod -R 777 public_html/scraper/backend/temp_downloads/
+chmod -R 777 public_html/scraper/logs/
+```
+
+### Step 10: Testing Deployment
+
+#### 10.1 Test Backend API
+```bash
+curl http://localhost:3002/api/health
+curl http://yourdomain.com/scraper/api/health
+```
+
+#### 10.2 Test Frontend
+- Buka browser: `https://yourdomain.com/scraper/`
+- Login dengan akun admin
+- Test scraping dengan keyword
+
+### Step 11: Monitoring & Maintenance
+
+#### 11.1 PM2 Commands
+```bash
+# Check status aplikasi
+pm2 status
+
+# Restart aplikasi
+pm2 restart video-scraper-backend
+
+# Lihat logs
+pm2 logs video-scraper-backend
+
+# Monitor resources
+pm2 monit
+```
+
+#### 11.2 Log Files
+- Application logs: `logs/`
+- PM2 logs: `~/.pm2/logs/`
+- System logs: `/var/log/apache2/`
+
+## 🛠️ Troubleshooting
+
+### Error: Port Already in Use
+```bash
+# Kill process menggunakan port
+lsof -ti:3002 | xargs kill -9
+```
+
+### Error: Database Connection
+```bash
+# Reset database
+cd backend
+npx prisma migrate reset --force
+```
+
+### Error: Memory Limit
+```bash
+# Increase Node.js memory limit
+export NODE_OPTIONS="--max-old-space-size=1024"
+```
+
+### Error: Permission Denied
+```bash
+# Fix file permissions
+chmod -R 755 .
+chmod -R 777 data/ temp_downloads/
+```
+
+## 📊 Configuration Files
+
+### PM2 Ecosystem File
+```javascript
+module.exports = {
+  apps: [{
+    name: 'video-scraper',
+    script: 'src/server.js',
+    instances: 1,
+    exec_mode: 'fork',
+    env: {
+      NODE_ENV: 'production',
+      PORT: process.env.PORT || 3002
+    },
+    error_file: './logs/err.log',
+    out_file: './logs/out.log',
+    log_file: './logs/combined.log',
+    max_memory_restart: '1G',
+    restart_delay: 4000,
+    autorestart: true
+  }]
+};
+```
+
+## 🔒 Security Best Practices
+
+1. **Environment Variables**: Jangan commit `.env` ke git
+2. **File Permissions**: Batasi akses ke file sensitif
+3. **Rate Limiting**: Implement pada API endpoints
+4. **HTTPS**: Selalu gunakan SSL certificate
+5. **Backup**: Backup database secara berkala
+6. **Updates**: Update dependencies secara berkala
+
+## 📞 Support
+
+Jika mengalami masalah deployment, periksa:
+1. Logs aplikasi di `logs/` folder
+2. PM2 status: `pm2 status`
+3. File permissions
+4. Environment variables
+5. Database connection
 
 ---
 
-## 6. Panduan Deployment ke VPS (Ubuntu)
-
-Bagian ini menjelaskan cara men-deploy aplikasi ke server VPS menggunakan Git, PM2, dan Nginx.
-
-### **Prasyarat di VPS**
-
-Pastikan VPS Anda telah terinstal:
-- **Git**: `sudo apt install git`
-- **Node.js & npm**: Gunakan NVM untuk instalasi yang lebih mudah.
-- **PM2**: `sudo npm install -g pm2`
-- **Nginx**: `sudo apt install nginx`
-- **Database Server** (PostgreSQL atau MySQL)
-- **Redis Server**: `sudo apt install redis-server`
-- **yt-dlp** & **FFmpeg**
-
-### **Langkah 1: Dapatkan Kode dari GitHub**
-
-1.  Login ke VPS Anda via SSH.
-2.  Kloning repositori Anda ke direktori yang diinginkan, misalnya `/var/www`.
-    ```bash
-    cd /var/www
-    git clone https://github.com/username/repo-anda.git
-    cd repo-anda
-    ```
-
-### **Langkah 2: Konfigurasi Backend**
-
-1.  Pindah ke direktori backend: `cd backend`
-2.  Buat file `.env` untuk produksi.
-    ```bash
-    touch .env
-    nano .env
-    ```
-3.  Isi file `.env` dengan konfigurasi produksi Anda. **PENTING**: Gunakan koneksi ke database PostgreSQL/MySQL Anda, bukan SQLite.
-    ```env
-    DATABASE_URL="postgresql://USER:PASSWORD@localhost:5432/DATABASE_NAME"
-    PORT=3033
-    JWT_SECRET="GANTI_DENGAN_KUNCI_RAHASIA_YANG_SANGAT_KUAT"
-    APIFY_TOKEN="TOKEN_APIFY_ANDA"
-    REDIS_HOST="127.0.0.1"
-    REDIS_PORT=6379
-    ```
-
-### **Langkah 3: Instalasi & Build**
-
-1.  **Instal dependensi backend**:
-    ```bash
-    npm install --production
-    ```
-2.  **Jalankan migrasi database**:
-    ```bash
-    npx prisma migrate deploy
-    npx prisma db seed
-    ```
-3.  **Instal & build frontend**:
-    - Pindah ke direktori frontend: `cd ../frontend`
-    - Instal dependensi: `npm install`
-    - Build aplikasi: `npm run build`
-    - Ini akan membuat folder `dist` yang berisi file statis.
-
-### **Langkah 4: Jalankan Aplikasi dengan PM2**
-
-PM2 akan menjaga aplikasi Anda tetap berjalan di latar belakang.
-
-1.  Pindah kembali ke direktori `backend`: `cd ../backend`
-2.  Mulai server API Express:
-    ```bash
-    pm2 start src/server.js --name "scraper-api"
-    ```
-3.  Mulai worker antrian:
-    ```bash
-    pm2 start src/workers/scrapeWorker.js --name "scraper-worker"
-    ```
-4.  Simpan daftar proses PM2 agar otomatis berjalan saat reboot:
-    ```bash
-    pm2 save
-    ```
-
-### **Langkah 5: Konfigurasi Nginx sebagai Reverse Proxy**
-
-Nginx akan melayani frontend Anda dan meneruskan permintaan API ke backend.
-
-1.  Buat file konfigurasi Nginx baru:
-    ```bash
-    sudo nano /etc/nginx/sites-available/your-domain.com
-    ```
-2.  Isi dengan konfigurasi berikut (ganti `your-domain.com` dan path root):
-    ```nginx
-    server {
-        listen 80;
-        server_name your-domain.com www.your-domain.com;
-
-        # Path ke folder build frontend Anda
-        root /var/www/repo-anda/frontend/dist;
-        index index.html;
-
-        # Melayani file statis secara langsung
-        location / {
-            try_files $uri $uri/ /index.html;
-        }
-
-        # Meneruskan permintaan API ke backend Node.js
-        location /api {
-            proxy_pass http://localhost:3033;
-            proxy_http_version 1.1;
-            proxy_set_header Upgrade $http_upgrade;
-            proxy_set_header Connection 'upgrade';
-            proxy_set_header Host $host;
-            proxy_cache_bypass $http_upgrade;
-        }
-    }
-    ```
-3.  Aktifkan konfigurasi dengan membuat symbolic link:
-    ```bash
-    sudo ln -s /etc/nginx/sites-available/your-domain.com /etc/nginx/sites-enabled/
-    ```
-4.  Test konfigurasi Nginx dan restart:
-    ```bash
-    sudo nginx -t
-    sudo systemctl restart nginx
-    ```
-
-### **Langkah 6: Firewall & HTTPS (Sangat Direkomendasikan)**
-
-1.  **Firewall**: Buka port untuk HTTP dan HTTPS.
-    ```bash
-    sudo ufw allow 'Nginx Full'
-    ```
-2.  **HTTPS**: Gunakan Certbot untuk mendapatkan sertifikat SSL gratis dari Let's Encrypt.
-    ```bash
-    sudo apt install certbot python3-certbot-nginx
-    sudo certbot --nginx -d your-domain.com -d www.your-domain.com
-    ```
-
-Aplikasi Anda sekarang seharusnya sudah berjalan di domain Anda dengan HTTPS.
+**🎉 Aplikasi Video Scraper & Downloader siap digunakan di production!**

@@ -1,294 +1,259 @@
 {
   "actors": [
     {
-      "platformId": "youtube",
-      "displayName": "YouTube",
+      "platformId": "Youtubesearch",
+      "displayName": "Youtube Search",
       "actorId": "h7sDV53CddomktSi5",
       "inputKey": "searchQueries",
-      "targetLabel": "URL Channel/Video atau Keyword",
-      "downloadOptions": [
-        {
-          "label": "Video (mp4)",
-          "value": "best"
-        }
-      ],
-      "inputKeys": {
-        "keyword": "searchQueries",
-        "url": "startUrls"
+      "targetLabel": "Keyword",
+      "inputType": "keyword",
+      "platformSpecific": {
+        "urlGeneration": {
+          "authorField": "",
+          "idField": "",
+          "template": ""
+        },
+        "urlMapping": [],
+        "titleMapping": [],
+        "durationMapping": [],
+        "idMapping": [],
+        "playCountMapping": [],
+        "skipIfNoUrl": true,
+        "dimensionFields": false
       },
-      "inputType": "any",
-      "mapping": {
-        "id": "id",
-        "url": "url",
-        "webpage_url": "url",
-        "title": "title",
-        "duration": "duration",
-        "author": "channelName",
-        "play_count": "viewCount",
-        "like_count": "likes",
-        "is_video_check": null
+      "previewSpecific": {
+        "format": "bestvideo[height<=480]+bestaudio/best",
+        "maxDuration": 30,
+        "enabled": true
       },
+      "downloadOptions": [],
+      "isActive": true,
       "options": {
-        "maxResults": {
-          "label": "Max VIDEO",
-          "type": "number",
-          "default": ""
-        },
-        "maxResultStreams": {
-          "label": "Max STREAMING",
-          "type": "number",
-          "default": ""
-        },
         "maxResultsShorts": {
-          "label": "Max SHORTS",
-          "type": "number",
+          "label": "Max Results Shorts",
+          "type": "Number",
           "default": 10
         }
-      }
-    },
-    {
-      "platformId": "instagram_profile",
-      "displayName": "Instagram (Profile)",
-      "actorId": "shu8hvrXbJbY3Eb9W",
-      "inputKey": "usernames",
-      "targetLabel": "URL Profil atau Username",
-      "downloadOptions": [
-        {
-          "label": "Video (mp4)",
-          "value": "best"
-        }
-      ],
-      "inputKeys": {
-        "keyword": "directUrls",
-        "url": "directUrls"
       },
-      "inputType": "any",
       "mapping": {
         "id": "id",
         "url": "url",
         "webpage_url": "url",
         "title": "title",
         "duration": "duration",
+        "duration_format": "timestamp",
         "author": "author",
         "play_count": "play_count",
         "like_count": "like_count",
+        "thumbnail": "thumbnailUrl",
         "is_video_check": ""
-      },
-      "options": {
-        "resultsLimit": {
-          "label": "Max Post",
-          "type": "number",
-          "default": 10
-        },
-        "resultsType": {
-          "label": "",
-          "type": "Text",
-          "default": "stories"
-        }
       }
     },
     {
-      "platformId": "instagram_hashtag",
-      "displayName": "Instagram (Hashtag)",
-      "actorId": "reGe1ST3OBgYZSsZJ",
-      "inputKey": "startUrls",
-      "targetLabel": "Hashtag Target (tanpa #)",
-      "downloadOptions": [
-        {
-          "label": "Video (mp4)",
-          "value": "best"
-        }
-      ],
-      "inputKeys": {
-        "keyword": "hashtags"
-      },
-      "inputType": "keyword",
-      "mapping": {
-        "id": "id",
-        "url": "webVideoUrl",
-        "webpage_url": "webVideoUrl",
-        "title": "title",
-        "duration": "duration",
-        "author": "author",
-        "play_count": "play_count",
-        "like_count": "like_count",
-        "is_video_check": ""
-      },
-      "options": {
-        "resultsLimit": {
-          "label": "Max Post",
-          "type": "number",
-          "default": 10
-        },
-        "resultsType": {
-          "label": "",
-          "type": "hidden",
-          "default": "posts"
-        }
-      }
-    },
-    {
-      "actorId": "GdWCkxBtKWOsKjdch",
-      "displayName": "TikTok (Profile)",
-      "platformId": "tiktok_profile",
-      "targetLabel": "URL Profile atau Username",
-      "inputKeys": {
-        "keyword": "profiles",
-        "url": "profiles"
-      },
-      "inputType": "any",
-      "mapping": {
-        "id": "id",
-        "url": "video.playAddr",
-        "webpage_url": "webVideoUrl",
-        "title": "desc",
-        "duration": "videoMeta.duration",
-        "author": "authorMeta.name",
-        "play_count": "stats.playCount",
-        "like_count": "stats.diggCount"
-      },
-      "options": {
-        "resultsPerPage": {
-          "label": "Max Video",
-          "type": "number",
-          "default": 100
-        },
-        "proxyCountryCode": {
-          "label": "Kode Negara",
-          "type": "text",
-          "default": ""
-        }
-      },
-      "downloadOptions": [
-        {
-          "label": "Video (Watermark)",
-          "value": "watermark"
-        },
-        {
-          "label": "Video (No Watermark)",
-          "value": "no_watermark"
-        },
-        {
-          "label": "Audio (mp3)",
-          "value": "mp3"
-        }
-      ]
-    },
-    {
-      "platformId": "tiktok_hashtag",
-      "displayName": "TikTok (Hashtag)",
-      "actorId": "GdWCkxBtKWOsKjdch",
-      "inputKey": "hashtags",
-      "targetLabel": "Hashtag Target (tanpa #)",
-      "downloadOptions": [
-        {
-          "label": "Video (Watermark)",
-          "value": "watermark"
-        },
-        {
-          "label": "Video (No Watermark)",
-          "value": "no_watermark"
-        },
-        {
-          "label": "Audio (mp3)",
-          "value": "mp3"
-        }
-      ],
-      "inputKeys": {
-        "keyword": "hashtags"
-      },
-      "inputType": "keyword",
-      "mapping": {
-        "id": "id",
-        "url": "webVideoUrl",
-        "webpage_url": "webVideoUrl",
-        "title": "raw.text",
-        "duration": "raw.videoMeta.duration",
-        "author": "raw.authorMeta.name",
-        "play_count": "raw.playCount",
-        "like_count": "raw.diggCount",
-        "is_video_check": ""
-      },
-      "options": {
-        "resultsPerPage": {
-          "label": "Max Video",
-          "type": "number",
-          "default": 10
-        }
-      }
-    },
-    {
-      "platformId": "facebook",
-      "displayName": "Facebook",
-      "actorId": "5CvjfVGyTzrrG3sWx",
-      "inputKey": "startUrls",
-      "targetLabel": "URL Halaman Facebook",
-      "downloadOptions": [
-        {
-          "label": "Video SD (mp4)",
-          "value": "sd"
-        },
-        {
-          "label": "Video HD (mp4)",
-          "value": "hd"
-        }
-      ],
-      "inputKeys": {
-        "url": "startUrls"
-      },
-      "inputType": "url",
-      "mapping": {
-        "id": "id",
-        "url": "webpage_url",
-        "webpage_url": "webpage_url",
-        "title": "title",
-        "duration": "duration",
-        "author": "author",
-        "play_count": "play_count",
-        "like_count": "like_count",
-        "is_video_check": ""
-      },
-      "options": {
-        "resultsLimit": {
-          "label": "Max Post",
-          "type": "number",
-          "default": 10
-        }
-      }
-    },
-    {
+      "platformId": "DouyinHastag",
+      "displayName": "Douyin Hastag",
       "actorId": "uudPCDtUwsNp6n9ib",
-      "displayName": "Douyin",
-      "platformId": "douyin",
-      "targetLabel": "Keyword atau Hashtag",
       "inputKey": "searchTermsOrHashtags",
+      "targetLabel": "Keyword",
+      "inputType": "keyword",
+      "platformSpecific": {
+        "urlGeneration": {
+          "authorField": "",
+          "idField": "",
+          "template": ""
+        },
+        "urlMapping": [],
+        "titleMapping": [],
+        "durationMapping": [],
+        "idMapping": [],
+        "playCountMapping": [],
+        "skipIfNoUrl": true,
+        "dimensionFields": false
+      },
+      "previewSpecific": {
+        "format": "bestvideo[height<=720]+bestaudio/best",
+        "maxDuration": 30,
+        "enabled": true
+      },
+      "downloadOptions": [],
+      "isActive": true,
+      "options": {
+        "maxDownloadSize": {
+          "label": "Max Results",
+          "type": "Number",
+          "default": 20
+        },
+        "maxItemsPerUrl": {
+          "label": "maxItemsPerUrl",
+          "type": "Number",
+          "default": "10"
+        }
+      },
       "mapping": {
         "id": "id",
-        "url": "url",
-        "webpage_url": "url",
+        "url": "videoMeta.playUrl",
+        "webpage_url": "videoMeta.playUrl",
         "title": "text",
-        "duration": "videoMeta.duration",
-        "author": "authorMeta.name",
+        "duration": "musicMeta.duration",
+        "duration_format": "seconds",
+        "author": "",
         "play_count": "statistics.diggCount",
-        "like_count": "statistics.collectCount"
+        "like_count": "statistics.collectCount",
+        "thumbnail": "videoMeta.cover",
+        "is_video_check": ""
+      }
+    },
+    {
+      "platformId": "Douyinprofil",
+      "displayName": "Douyin profil",
+      "actorId": "Os4f7luX3dGenIsxD",
+      "inputKey": "userSecUid",
+      "targetLabel": "User ID ( MS4wLjABAAAANr2itWTrecUH8YTgs3ZxN0k3eVJeDd-UYxWVetocYBM ) ",
+      "inputType": "string",
+      "platformSpecific": {
+        "urlGeneration": {
+          "authorField": "",
+          "idField": "",
+          "template": ""
+        },
+        "urlMapping": [],
+        "titleMapping": [],
+        "durationMapping": [],
+        "idMapping": [],
+        "playCountMapping": [],
+        "skipIfNoUrl": true,
+        "dimensionFields": false
       },
+      "previewSpecific": {
+        "format": "bestvideo[height<=720]+bestaudio/best",
+        "maxDuration": 30,
+        "enabled": true
+      },
+      "downloadOptions": [],
+      "isActive": true,
       "options": {
-        "maxItemsPerUrl": {
-          "label": "Max Item",
-          "type": "number",
+        "num": {
+          "label": "Max Results",
+          "type": "Number",
           "default": 50
         }
       },
-      "downloadOptions": [
-        {
-          "label": "Video (Watermark)",
-          "value": "watermark"
+      "mapping": {
+        "id": "video_id",
+        "url": "play_addr",
+        "webpage_url": "play_addr",
+        "title": "desc",
+        "duration": "duration",
+        "duration_format": "milliseconds",
+        "author": "author_nickname",
+        "play_count": "play_count",
+        "like_count": "like_count",
+        "thumbnail": "cover",
+        "is_video_check": ""
+      }
+    },
+    {
+      "platformId": "Tiktok search",
+      "displayName": "Tiktok Seacrh",
+      "actorId": "GdWCkxBtKWOsKjdch",
+      "inputKey": "searchQueries",
+      "targetLabel": "Keyword",
+      "inputType": "keyword",
+      "platformSpecific": {
+        "urlGeneration": {
+          "authorField": "",
+          "idField": "",
+          "template": ""
         },
-        {
-          "label": "Video (No Watermark)",
-          "value": "no_watermark"
+        "urlMapping": [],
+        "titleMapping": [],
+        "durationMapping": [],
+        "idMapping": [],
+        "playCountMapping": [],
+        "skipIfNoUrl": true,
+        "dimensionFields": false
+      },
+      "previewSpecific": {
+        "format": "bestvideo[height<=720]+bestaudio/best",
+        "maxDuration": 30,
+        "enabled": true
+      },
+      "downloadOptions": [],
+      "isActive": true,
+      "options": {
+        "resultsPerPage": {
+          "label": "Max Results",
+          "type": "Number",
+          "default": 20
+        },
+        "proxyCountryCode": {
+          "label": "",
+          "type": "Text",
+          "default": ""
         }
-      ]
+      },
+      "mapping": {
+        "id": "id",
+        "url": "webVideoUrl",
+        "webpage_url": "webVideoUrl",
+        "title": "text",
+        "duration": "duration",
+        "duration_format": "seconds",
+        "author": "author",
+        "play_count": "play_count",
+        "like_count": "like_count",
+        "thumbnail": "thumbnail",
+        "is_video_check": ""
+      }
+    },
+    {
+      "platformId": "OkRu",
+      "displayName": "Ok.ru Search",
+      "actorId": "PcZccfpUq8FeRCdvh",
+      "inputKey": "keywords",
+      "targetLabel": "Keyword",
+      "inputType": "keyword",
+      "platformSpecific": {
+        "urlGeneration": {
+          "authorField": "",
+          "idField": "",
+          "template": ""
+        },
+        "urlMapping": [],
+        "titleMapping": [],
+        "durationMapping": [],
+        "idMapping": [],
+        "playCountMapping": [],
+        "skipIfNoUrl": true,
+        "dimensionFields": false
+      },
+      "previewSpecific": {
+        "format": "bestvideo[height<=480]+bestaudio/best",
+        "maxDuration": 30,
+        "enabled": true
+      },
+      "downloadOptions": [],
+      "isActive": true,
+      "options": {
+        "maxItems": {
+          "label": "Max Results",
+          "type": "Number",
+          "default": 50
+        }
+      },
+      "mapping": {
+        "id": "video.movie.id",
+        "url": "video.movie.href",
+        "webpage_url": "video.openMovieLink",
+        "title": "video.movie.title",
+        "duration": "video.movie.duration",
+        "duration_format": "milliseconds",
+        "author": "video.owner.user.name",
+        "play_count": "video.movie.totalViews",
+        "like_count": "video.movie.likesCount",
+        "thumbnail": "video.movie.thumbnail.big",
+        "is_video_check": ""
+      }
     }
   ]
 }

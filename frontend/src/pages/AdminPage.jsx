@@ -3,6 +3,9 @@ import UserManagement from '../components/UserManagement';
 import ApifyConfigManager from '../components/ApifyConfigManager';
 import CookieManager from '../components/CookieManager';
 import ApiKeyManager from '../components/ApiKeyManager';
+import ClientSecretPanel from '../components/ClientSecretPanel';
+import YouTubeAccountManager from '../components/YouTubeAccountManager';
+
 import './AdminPage.css';
 
 const AdminPage = () => {
@@ -16,6 +19,12 @@ const AdminPage = () => {
         return <ApifyConfigManager />;
       case 'cookies':
         return <CookieManager />;
+      case 'facebook':
+        return <div>Facebook Config - Coming Soon</div>;
+      case 'cs':
+        return <ClientSecretPanel />;
+      case 'youtube-accounts':
+        return <YouTubeAccountManager />;
       case 'api-keys':
         return <ApiKeyManager />;
       default:
@@ -36,6 +45,15 @@ const AdminPage = () => {
         </button>
         <button className={`tab-button ${activeTab === 'apify-config' ? 'active' : ''}`} onClick={() => setActiveTab('apify-config')}>
           Konfigurasi Aktor
+        </button>
+        <button className={`tab-button ${activeTab === 'facebook' ? 'active' : ''}`} onClick={() => setActiveTab('facebook')}>
+          Konfigurasi Facebook
+        </button>
+        <button className={`tab-button ${activeTab === 'youtube-accounts' ? 'active' : ''}`} onClick={() => setActiveTab('youtube-accounts')}>
+          YouTube Accounts
+        </button>
+        <button className={`tab-button ${activeTab === 'cs' ? 'active' : ''}`} onClick={() => setActiveTab('cs')}>
+          Client Secrets
         </button>
         <button className={`tab-button ${activeTab === 'api-keys' ? 'active' : ''}`} onClick={() => setActiveTab('api-keys')}>
           Manajemen Kunci API

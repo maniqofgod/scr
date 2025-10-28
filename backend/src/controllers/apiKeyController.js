@@ -1,5 +1,6 @@
 const prisma = require('../config/db');
 const { validateApifyKey } = require('../services/apifyService');
+const notificationService = require('../services/notificationService');
 
 // Mengambil semua kunci API milik pengguna yang sedang login
 exports.getUserApiKeys = async (req, res) => {
@@ -135,12 +136,39 @@ exports.validateUserApiKey = async (req, res) => {
             data: { isValid, lastValidated: new Date() }
         });
 
+        if (isValid) {
+            await notificationService.createNotification(
+                req.user.id,
+                'api_key_validated',
+                `Kunci API Apify Anda (${apiKey.key.substring(0, 5)}...) berhasil divalidasi.`,
+                apiKey.id.toString(),
+                'ApifyApiKey'
+            );
+        } else {
+            await notificationService.createNotification(
+                req.user.id,
+                'api_key_invalid',
+                `Kunci API Apify Anda (${apiKey.key.substring(0, 5)}...) tidak valid. Mohon periksa kembali.`,
+                apiKey.id.toString(),
+                'ApifyApiKey'
+            );
+        }
+ 
         res.status(200).json({ isValid, key: updatedKey });
     } catch (error) {
         await prisma.apifyApiKey.update({
             where: { id: parseInt(id, 10) },
             data: { isValid: false, lastValidated: new Date() }
         }).catch(() => {});
+
+        await notificationService.createNotification(
+            req.user.id,
+            'api_key_validation_failed',
+            `Gagal memvalidasi kunci API Apify Anda: ${error.message}`,
+            id,
+            'ApifyApiKey'
+        );
+
         res.status(500).json({ message: 'Gagal memvalidasi kunci API.', error: error.message, isValid: false });
     }
 };

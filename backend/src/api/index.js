@@ -5,32 +5,45 @@ const adminRoutes = require('./admin');
 const scrapeRoutes = require('./scrape');
 const dataRoutes = require('./data');
 const mediaRoutes = require('./media');
-const keyRoutes = require('./keys'); // Impor rute baru
+const keyRoutes = require('./keys');
 const configRoutes = require('./config');
+const analyticsRoutes = require('./analytics');
+const filesRoutes = require('./files');
+const youtubeRoutes = require('./youtube');
+const notificationsRoutes = require('./notifications');
 
 const router = express.Router();
 
-// Rute publik dan otentikasi
+// Public authentication routes
 router.use('/auth', authRoutes);
 
-// Rute yang memerlukan hak admin
-// Memasang semua rute dari admin.js di bawah /admin
-router.use('/admin', adminRoutes); 
+// Admin-only routes
+router.use('/admin', adminRoutes);
 
-// Rute untuk scraping
+// Scraping routes
 router.use('/scrape', scrapeRoutes);
 
-// Rute untuk data dan media
+// Data and media routes
 router.use('/data', dataRoutes);
 router.use('/media', mediaRoutes);
 
-// Rute untuk manajemen kunci API pengguna
+// User API key management routes
 router.use('/keys', keyRoutes);
-// Rute untuk konfigurasi
+
+// Configuration routes
 router.use('/config', configRoutes);
+
+// Analytics routes
+router.use('/analytics', analyticsRoutes);
+
+// File management routes
+router.use('/files', filesRoutes);
 router.use('/users', userRoutes);
 
-// Rute /admin/users yang lama bisa dihapus jika sudah ditangani di admin.js
-// router.use('/admin/users', userRoutes); // Baris ini digantikan oleh router.use('/admin', adminRoutes);
+// YouTube routes
+router.use('/youtube', youtubeRoutes);
+
+// Notifications routes
+router.use('/notifications', notificationsRoutes);
 
 module.exports = router;

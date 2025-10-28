@@ -18,13 +18,44 @@
 }
 
 .card {
-  background-color: var(--component-background);
+  background: var(--bg-glass);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
   padding: 1.5rem;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 0 20px var(--glass-glow);
+  animation: prism-glow 12s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255, 255, 255, 0.05),
+    transparent
+  );
+  animation: glass-shimmer 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 40px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(255, 255, 255, 0.15) inset,
+    0 0 30px var(--glass-glow);
+  animation: prism-glow 6s ease-in-out infinite;
 }
 
 /* Gaya untuk Form Scraper */
@@ -38,23 +69,109 @@
 .input-row label {
   flex: 0 0 180px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-primary);
 }
 
 .input-row input,
 .input-row select {
   flex: 1;
   padding: 8px 12px;
-  background-color: rgba(0,0,0,0.3);
-  border: 1px solid var(--border-color);
-  border-radius: 6px;
-  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  color: var(--text-primary);
   font-size: 14px;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.input-row input:focus,
+.input-row select:focus {
+  border-color: var(--primary-color);
+  box-shadow:
+    0 0 0 2px rgba(100, 108, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Custom Select Dropdown Styling */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cccccc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  padding-right: 40px;
+}
+
+/* Custom dropdown arrow styling */
+select::-ms-expand {
+  display: none;
+}
+
+/* Dropdown options styling - Note: Limited styling support across browsers */
+select option {
+  background: var(--bg-secondary) !important;
+  color: var(--text-primary) !important;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+}
+
+/* Alternative approach: Use a custom dropdown implementation */
+/* For now, ensure the select itself looks good */
+select {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+select:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+/* Custom arrow styling */
+select {
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cccccc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 14px;
+  padding-right: 40px;
+}
+
+/* Style the dropdown list container */
+select {
+  position: relative;
+}
+
+/* For Webkit browsers (Chrome, Safari, Edge) */
+select::-webkit-scrollbar {
+  width: 8px;
+}
+
+select::-webkit-scrollbar-track {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+select::-webkit-scrollbar-thumb:hover {
+  background: var(--text-secondary);
 }
 
 .options-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  display: flex;
+  flex-direction: column;
   gap: 1rem;
   margin-top: 1rem;
 }
@@ -72,4 +189,337 @@
   background-color: rgba(255, 77, 79, 0.2);
   border-color: rgba(255, 77, 79, 0.5);
   color: #ff8c8c;
+}
+
+/* Gaya untuk DatePicker */
+.react-datepicker-wrapper {
+  flex: 1;
+}
+
+.date-picker-input {
+  width: 100%;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-size: 14px;
+  box-sizing: border-box;
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.date-picker-input:focus {
+  border-color: var(--primary-color);
+  box-shadow:
+    0 0 0 2px rgba(100, 108, 255, 0.2),
+    0 4px 12px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Drag & Drop Input Styles */
+.target-input-container {
+  width: 100%;
+}
+
+.added-urls {
+  margin-top: 15px;
+  padding: 15px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.added-urls h5 {
+  margin: 0 0 10px 0;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.url-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.url-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+.url-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--primary-color);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(100, 108, 255, 0.2) inset,
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+.url-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--text-primary);
+  word-break: break-all;
+  font-family: monospace;
+}
+
+.remove-url-btn {
+  background: none;
+  border: none;
+  color: var(--danger-color);
+  cursor: pointer;
+  font-size: 16px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.remove-url-btn:hover {
+  background-color: var(--danger-color);
+  color: var(--text-inverse);
+}
+
+/* Mobile Responsive for Drag & Drop */
+@media (max-width: 768px) {
+  .target-input-container {
+    width: 100%;
+  }
+
+  .added-urls {
+    margin-top: 12px;
+    padding: 12px;
+  }
+
+  .added-urls h5 {
+    font-size: 13px;
+  }
+
+  .url-list {
+    max-height: 150px;
+  }
+
+  .url-item {
+    padding: 6px 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .url-text {
+    font-size: 12px;
+    width: 100%;
+  }
+
+  .remove-url-btn {
+    align-self: flex-end;
+    padding: 4px 8px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .added-urls {
+    padding: 10px;
+  }
+
+  .url-list {
+    max-height: 120px;
+  }
+
+  .url-item {
+    padding: 8px;
+  }
+
+  .url-text {
+    font-size: 11px;
+  }
+
+  .remove-url-btn {
+    font-size: 12px;
+    padding: 2px 6px;
+  }
+}
+
+/* Menyesuaikan tampilan kalender pop-up */
+.react-datepicker {
+  font-family: 'Inter', sans-serif;
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  background: var(--bg-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow:
+    0 8px 32px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 0 20px var(--glass-glow);
+  animation: prism-glow 10s ease-in-out infinite;
+}
+
+.react-datepicker__header {
+  background: var(--bg-glass);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+.react-datepicker__current-month,
+.react-datepicker-time__header,
+.react-datepicker-year-header {
+  color: var(--text-primary);
+}
+
+.react-datepicker__navigation {
+  top: 10px;
+  line-height: 1.7;
+  border: none;
+}
+
+.react-datepicker__navigation--previous {
+  left: 10px;
+}
+
+.react-datepicker__navigation--next {
+  right: 10px;
+}
+
+.react-datepicker__navigation-icon::before {
+  border-color: var(--text-secondary);
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.react-datepicker__month {
+  margin: 0.5rem;
+}
+
+.react-datepicker__day-names {
+  background: var(--bg-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--glass-border);
+  margin-bottom: -8px;
+}
+
+.react-datepicker__day-name {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.react-datepicker__day,
+.react-datepicker__time-name {
+  color: var(--text-primary);
+}
+
+.react-datepicker__day--selected,
+.react-datepicker__day--keyboard-selected,
+.react-datepicker__day--in-range {
+  background-color: var(--primary-color);
+  color: var(--text-inverse);
+  border-radius: 4px;
+}
+
+.react-datepicker__day--highlighted {
+  background-color: rgba(100, 108, 255, 0.2);
+  color: var(--text-primary);
+}
+
+.react-datepicker__day--outside-month {
+  color: var(--text-tertiary);
+}
+
+.react-datepicker__day:hover {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border-radius: 6px;
+  box-shadow: 0 0 8px var(--glass-glow);
+}
+
+.react-datepicker__close-icon::after {
+  background-color: var(--text-secondary);
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+  .input-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .input-row label {
+    flex: none;
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .input-row input,
+  .input-row select {
+    width: 100%;
+  }
+
+  .options-grid {
+    gap: 0.75rem;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .form-actions button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .date-picker-input {
+    font-size: 16px; /* Prevent zoom on iOS */
+  }
+}
+
+@media (max-width: 480px) {
+  .scrape-form-wrapper {
+    gap: 1rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  .input-row input,
+  .input-row select,
+  .date-picker-input {
+    font-size: 16px; /* Prevent zoom on iOS */
+    padding: 12px;
+  }
 }

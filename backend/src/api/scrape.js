@@ -21,3 +21,7 @@ router.delete('/history/:jobId', scrapeController.deleteHistory);
 router.get('/content/:filename', scrapeController.getFileContent);
 
 module.exports = router;
+// Rute baru untuk mendapatkan videolist sesuai mapping
+router.get('/videolist', scrapeController.getVideoList);
+
+module.exports = router;

@@ -2,12 +2,13 @@ import axios from 'axios';
 
 // Membuat instance Axios
 const api = axios.create({
-  // baseURL akan secara otomatis menggunakan proxy yang didefinisikan di vite.config.js
-  // selama pengembangan. Untuk produksi, ini akan menjadi path relatif.
-  baseURL: '/api', 
+  // baseURL akan menggunakan proxy configuration dari vite.config.js
+  // atau fallback ke localhost for development
+  baseURL: '/api', // Use relative path to leverage Vite proxy
   headers: {
     'Content-Type': 'application/json',
   },
+  // withCredentials: true, // Removed for same-origin requests
 });
 
 /**
@@ -27,24 +28,5 @@ api.interceptors.request.use(
 );
 
 
-/**
- * Interceptor untuk menangani error.
- * Contoh: jika token tidak valid (401 Unauthorized), kita bisa Arahkan ke halaman login.
- */
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response && error.response.status === 401) {
-      // Token mungkin kedaluwarsa atau tidak valid
-      // AuthContext akan menangani logout
-      console.error("Unauthorized access - mungkin token kedaluwarsa.");
-      // Hapus token yang tidak valid untuk mencegah loop
-      localStorage.removeItem('token');
-      // Redirect ke halaman login
-      window.location.href = '/login';
-    }
-    return Promise.reject(error);
-  }
-);
 
 export default api;

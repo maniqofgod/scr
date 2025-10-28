@@ -8,7 +8,8 @@
     "dev": "nodemon src/server.js",
     "db:migrate": "npx prisma migrate dev",
     "db:deploy": "npx prisma migrate deploy",
-    "db:seed": "node prisma/seed.js"
+    "db:seed": "node prisma/seed.js",
+    "prisma:generate": "npx prisma generate"
   },
   "keywords": [
     "video",
@@ -25,16 +26,24 @@
   "dependencies": {
     "@prisma/client": "^5.12.1",
     "apify-client": "^2.9.2",
+    "archiver": "^7.0.1",
     "axios": "^1.6.8",
     "bcryptjs": "^2.4.3",
     "bullmq": "^5.7.8",
+    "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "fb": "^2.0.0",
+    "googleapis": "^161.0.0",
     "jsonwebtoken": "^9.0.2",
+    "multer": "^2.0.2",
+    "node-cron": "^4.2.1",
     "passport": "^0.7.0",
+    "passport-facebook": "^3.0.0",
     "passport-jwt": "^4.0.1",
-    "passport-local": "^1.0.0"
+    "passport-local": "^1.0.0",
+    "puppeteer": "^24.22.3"
   },
   "devDependencies": {
     "nodemon": "^3.1.0",

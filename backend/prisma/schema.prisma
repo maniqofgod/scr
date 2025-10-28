@@ -11,14 +11,23 @@ datasource db {
 }
 
 model User {
-  id            Int      @id @default(autoincrement())
-  username      String   @unique
-  passwordHash  String
-  role          String   @default("user") // "user" atau "admin"
-  createdAt     DateTime @default(now())
-  apifyApiKeys  ApifyApiKey[] // Relasi ke kunci API Apify milik pengguna
-  scrapeHistory ScrapeHistory[]
-  downloadHistory DownloadHistory[]
+   id            Int      @id @default(autoincrement())
+   username      String   @unique
+   email         String?  @unique // Email untuk verifikasi dan komunikasi
+   passwordHash  String
+   role          String   @default("user") // "user" atau "admin"
+   facebookId    String?  @unique // ID Facebook untuk OAuth
+   displayName   String?  // Nama tampilan dari Facebook
+   isVerified    Boolean  @default(false) // Status verifikasi email/akun
+   createdAt     DateTime @default(now())
+   apifyApiKeys  ApifyApiKey[] // Relasi ke kunci API Apify milik pengguna
+   scrapeHistory ScrapeHistory[]
+   downloadHistory DownloadHistory[]
+   deletionRequests DeletionRequest[]
+   facebookProfiles FacebookProfile[] // Relasi ke profil Facebook milik pengguna
+   youtubeAccounts YouTubeAccount[] // Relasi ke akun YouTube milik pengguna
+   youtubeVideos YouTubeVideo[] // Relasi ke video YouTube milik pengguna
+   notifications Notification[] // Relasi ke notifikasi milik pengguna
 }
 
 model ApifyApiKey {
@@ -32,7 +41,6 @@ model ApifyApiKey {
   user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
-// Model baru untuk menyimpan riwayat tugas scrape
 model ScrapeHistory {
   id              Int      @id @default(autoincrement())
   jobId           String   @unique
@@ -50,7 +58,6 @@ model VideoMetadata {
   id        Int      @id @default(autoincrement())
   url       String
   quality   String
-  filesize  BigInt // Menggunakan BigInt untuk ukuran file yang besar
   createdAt DateTime @default(now())
 
   @@unique([url, quality]) // Kombinasi URL dan kualitas harus unik
@@ -60,10 +67,161 @@ model DownloadHistory {
   id        Int      @id @default(autoincrement())
   platform  String
   title     String
-  url       String   @unique
+  url       String
   author    String?
+  height    Int?
+  width     Int?
   filename  String
   createdAt DateTime @default(now())
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model GeminiApiKey {
+  id             Int       @id @default(autoincrement())
+  key            String    @unique
+  isActive       Boolean   @default(false)
+  isValid        Boolean?  // Status validasi: true, false, atau null (belum dicek)
+  lastValidated  DateTime? // Kapan terakhir divalidasi
+  createdAt      DateTime  @default(now())
+}
+
+model FacebookToken {
+   id             Int       @id @default(autoincrement())
+   token          String    @unique
+   appId          String
+   appSecretHash  String // Hash dari app secret untuk verifikasi
+   isActive       Boolean   @default(false)
+   isValid        Boolean?  // Status validasi token
+   lastValidated  DateTime? // Kapan terakhir divalidasi
+   createdAt      DateTime  @default(now())
+   expiresAt      DateTime? // Kapan token expired
+}
+
+model FacebookConfig {
+   id             Int       @id @default(autoincrement())
+   appId          String    @unique
+   appSecret      String    // Encrypted app secret
+   iv             String    // Initialization vector untuk enkripsi
+   isActive       Boolean   @default(true)
+   createdAt      DateTime  @default(now())
+   updatedAt      DateTime  @updatedAt
+}
+
+model DeletionRequest {
+   id                Int       @id @default(autoincrement())
+   userId            Int       // User yang meminta penghapusan
+   user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+   email             String    // Email untuk verifikasi
+   verificationToken  String    @unique // Token untuk verifikasi penghapusan
+   tokenExpiry       DateTime  // Kapan token kadaluarsa
+   status            String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+   completedAt       DateTime? // Kapan penghapusan selesai
+   createdAt         DateTime  @default(now())
+
+   @@unique([userId, verificationToken]) // Pastikan kombinasi unik
+}
+
+model FacebookProfile {
+    id            Int      @id @default(autoincrement())
+    userId        Int      // User yang memiliki profil ini
+    user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    name          String   // Nama page/profil Facebook
+    pageId        String   // Facebook Page ID
+    accessToken   String   // Access token untuk page ini
+    isActive      Boolean  @default(true)
+    isValid       Boolean? // Status validasi token
+    lastValidated DateTime? // Kapan terakhir divalidasi
+    createdAt     DateTime @default(now())
+    updatedAt     DateTime @updatedAt
+
+    @@unique([userId, pageId]) // Page ID unik per user
+}
+
+// Model untuk YouTube Account
+model YouTubeAccount {
+    id             Int      @id @default(autoincrement())
+    userId         Int      // User yang memiliki akun ini
+    user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accountName    String   // Nama akun YouTube
+    accessToken    String   // Access token OAuth2
+    refreshToken   String?  // Refresh token OAuth2 (nullable karena Google tidak selalu memberikan)
+    tokenExpiry    DateTime? // Kapan token expired
+    isActive       Boolean  @default(true)
+    isValid        Boolean? // Status validasi token
+    lastValidated  DateTime? // Kapan terakhir divalidasi
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    videos         YouTubeVideo[] // Relasi ke video yang diupload
+
+    @@unique([userId, accountName]) // Account name unik per user
+}
+
+// Model untuk YouTube Video Schedule
+model YouTubeVideo {
+    id             Int      @id @default(autoincrement())
+    userId         Int      // User pemilik
+    user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+    accountId      Int      // Akun YouTube yang digunakan
+    account        YouTubeAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+    filePath       String   // Path file video
+    title          String
+    description    String?
+    tags           String?  // Tags dipisah koma
+    categoryId     String   @default("22")
+    privacyStatus  String   @default("private") // public, private, unlisted
+    publishType    String   @default("now") // now atau schedule
+    publishAt      DateTime? // Waktu publish untuk schedule
+    thumbnailPath  String?  // Path thumbnail jika ada
+    audioFilePath  String?  // Path audio jika ada untuk merge
+    audioRemixUrl  String?  // URL audio untuk remix
+    audioStartTime Int?     // Detik mulai untuk audio remix
+    audioEndTime   Int?     // Detik akhir untuk audio remix
+    audioVolume    Float?   @default(1.0) // Volume audio remix (0.0 - 2.0)
+    videoVolume    Float?   @default(0.5) // Volume audio video asli (0.0 - 1.0)
+
+    scraperVideoUrl String? // URL video asli dari scraper
+    scraperVideoId  String? // ID video asli dari scraper
+
+    videoEffect     String? @default("none") // Efek video yang diterapkan
+    playlistId      String? // ID playlist YouTube jika ada
+    madeForKids     Boolean? // Apakah video untuk anak-anak
+
+    status         String   @default("pending") // pending, processing, uploaded, failed
+    youtubeVideoId String?  // ID video YouTube setelah upload
+    errorMessage   String?  // Error jika gagal
+
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+    uploadedAt     DateTime? // Waktu berhasil upload
+}
+
+// Model untuk Client Secrets
+model ClientSecret {
+    id             Int      @id @default(autoincrement())
+    name           String   // Nama secret (e.g., "YouTube Primary")
+    platform       String   // youtube, facebook, twitter, instagram, dll
+    clientId       String   // Client ID
+    clientSecret   String   // Encrypted client secret
+    iv             String   // Initialization vector untuk enkripsi
+    redirectUri    String   // Redirect URI
+    isActive       Boolean  @default(true)
+    createdAt      DateTime @default(now())
+    updatedAt      DateTime @updatedAt
+
+    @@unique([platform, clientId]) // Unique per platform
+}
+
+model Notification {
+    id              Int       @id @default(autoincrement())
+    userId          Int       // User yang menerima notifikasi
+    user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+    type            String    // Tipe notifikasi (e.g., 'scrape_success', 'upload_failed', 'api_key_invalid')
+    message         String    // Pesan notifikasi
+    isRead          Boolean   @default(false) // Status dibaca/belum dibaca
+    relatedEntityId String?   // ID entitas terkait (misalnya, jobId dari ScrapeHistory, youtubeVideoId dari YouTubeVideo)
+    relatedEntityType String? // Tipe entitas terkait (e.g., 'ScrapeHistory', 'YouTubeVideo')
+    createdAt       DateTime  @default(now())
 }

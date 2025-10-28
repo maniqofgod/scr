@@ -109,7 +109,6 @@ const ScrapeFileManager = ({ onFileSelect, initialFile }) => {
 
     return (
         <div className="card scrape-file-manager">
-            <h3>Manajemen File Scrape</h3>
             {user?.role === 'admin' && (
                 <div className="input-row">
                     <label>Pilih Pengguna:</label>

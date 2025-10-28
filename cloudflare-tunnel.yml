@@ -1,0 +1,8 @@
+tunnel: video-downloader-tunnel
+credentials-file: .cloudflared-cert.json
+origin-cert: cert.pem
+
+ingress:
+  - hostname: bots.1337.edu.pl
+    service: http://localhost:3066
+  - service: http_status:404

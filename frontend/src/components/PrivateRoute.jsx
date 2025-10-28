@@ -17,6 +17,12 @@ const PrivateRoute = ({ children, roles }) => {
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
+  // Jika user sudah login dan mengakses halaman login, biarkan mereka tetap di halaman login
+  // agar bisa login ulang dengan akun lain
+  if (isAuthenticated && location.pathname === '/login') {
+    return children;
+  }
+
   if (roles && !roles.includes(user.role)) {
     // Pengguna tidak memiliki peran yang diizinkan, arahkan ke halaman utama atau halaman "unauthorized"
     return <Navigate to="/" replace />;

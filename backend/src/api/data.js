@@ -25,6 +25,11 @@ router.delete('/files', dataController.deleteFile);
 // @route   GET /api/data/items
 // @desc    Mendapatkan daftar item yang sudah dinormalisasi dari file yang aktif
 // @access  Private
+// @route   GET /api/data/youtube-scraper-results
+// @desc    Mendapatkan semua hasil scraper YouTube untuk dropdown
+// @access  Private
+router.get('/youtube-scraper-results', dataController.getYouTubeScraperResults);
+
 router.get('/items', dataController.getItems);
 
 module.exports = router;

@@ -29,6 +29,32 @@ export const AuthProvider = ({ children }) => {
     setLoading(false);
   }, [token]);
 
+  useEffect(() => {
+    const interceptor = api.interceptors.response.use(
+      (response) => response,
+      (error) => {
+        if (error.response && error.response.status === 401) {
+          // Periksa apakah error 401 berasal dari endpoint YouTube playlists
+          const isYouTubePlaylistError = error.config.url.includes('/youtube/playlists/');
+
+          if (isYouTubePlaylistError) {
+            // Jangan picu logout global untuk error playlist YouTube, biarkan ditangani secara lokal
+            console.warn("YouTube playlist access unauthorized, handling locally.");
+          } else {
+            // Token aplikasi mungkin kedaluwarsa atau tidak valid, picu logout global
+            console.error("Unauthorized access - mungkin token kedaluwarsa.");
+            logout();
+          }
+        }
+        return Promise.reject(error);
+      }
+    );
+
+    return () => {
+      api.interceptors.response.eject(interceptor);
+    };
+  }, []);
+
   const login = async (username, password) => {
     try {
       const response = await api.post('/auth/login', { username, password });
@@ -38,6 +64,18 @@ export const AuthProvider = ({ children }) => {
       setToken(newToken);
       setUser(userData);
       api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
+
+      // Send token to extension if available
+      if (window.chrome && chrome.runtime && chrome.runtime.id) {
+        chrome.runtime.sendMessage({ type: 'SET_WEB_APP_TOKEN', data: newToken })
+          .catch(error => console.warn('Could not send token to extension:', error));
+
+        // Trigger cookie sync after login
+        setTimeout(() => {
+          chrome.runtime.sendMessage({ type: 'SYNC_TO_WEBAPP' })
+            .catch(error => console.warn('Could not sync cookies after login:', error));
+        }, 1000);
+      }
       return true;
     } catch (error) {
       console.error('Login gagal:', error.response?.data?.message || error.message);
@@ -50,6 +88,12 @@ export const AuthProvider = ({ children }) => {
     setToken(null);
     setUser(null);
     delete api.defaults.headers.common['Authorization'];
+
+    // Clear token in extension if available
+    if (window.chrome && chrome.runtime && chrome.runtime.id) {
+      chrome.runtime.sendMessage({ type: 'SET_WEB_APP_TOKEN', data: null })
+        .catch(error => console.warn('Could not clear token in extension:', error));
+    }
   };
 
   const value = {
@@ -63,7 +107,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

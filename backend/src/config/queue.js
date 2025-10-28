@@ -13,11 +13,13 @@ const connection = {
 // Membuat instance antrian baru untuk tugas scraping
 const scrapeQueue = new Queue('scrape-tasks', { connection });
 
+
 // Menambahkan penanganan error untuk mencegah crash
 scrapeQueue.on('error', (err) => {
   console.error('[BullMQ] Terjadi error pada koneksi antrian Redis:', err.message);
   console.error('[BullMQ] Pastikan server Redis Anda berjalan dan dapat diakses.');
 });
+
 
 console.log('Antrian tugas (BullMQ) berhasil dikonfigurasi.');
 

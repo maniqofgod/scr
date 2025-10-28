@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
 import api from '../api/axiosConfig';
-import { FaPlus, FaEdit, FaTrash, FaSync } from 'react-icons/fa';
+import { FaPlus, FaEdit, FaTrash, FaSync, FaCopy, FaCode } from 'react-icons/fa'; // Tambahkan FaCode
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import { format, parseISO } from 'date-fns';
+import ActorCodeGenerator from './ActorCodeGenerator';
 
 const NewActorModal = ({ actor, onClose, onSave }) => {
     const [activeTab, setActiveTab] = useState('dasar');
@@ -11,14 +15,31 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
             platformId: '',
             displayName: '',
             actorId: '',
-            inputKey: 'startUrls',
-            targetLabel: 'url',
+            inputKey: 'searchQueries',
+            targetLabel: 'URL Channel/Video atau Keyword',
+            inputType: 'any',
             resultMapping: {
-                id: '', url: '', webpage_url: '', title: '', duration: '', 
-                author: '', play_count: '', like_count: '', is_video_check: '',
+                 id: '', url: '', webpage_url: '', title: '', duration: '', duration_format: 'seconds',
+                 author: '', play_count: '', like_count: '', thumbnail: '', is_video_check: '',
+             },
+            platformSpecific: {
+              urlGeneration: { authorField: '', idField: '', template: '' },
+              urlMapping: [],
+              titleMapping: [],
+              durationMapping: [],
+              idMapping: [],
+              playCountMapping: [],
+              skipIfNoUrl: true,
+              dimensionFields: false
+            },
+            previewSpecific: {
+              format: 'bestvideo[height<=720]+bestaudio/best',
+              maxDuration: 30,
+              enabled: true
             },
             additionalOptions: [],
             downloadOptions: [],
+            isActive: true, // Tambahkan isActive dengan default true
         };
 
         if (actor) {
@@ -28,6 +49,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                     label: opt.label,
                     type: opt.type || 'Text',
                     value: opt.default || '',
+                    options: opt.options || [],
                   }))
                 : [];
 
@@ -37,15 +59,25 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                 resultMapping: {
                     ...defaultStructure.resultMapping,
                     ...(actor.mapping || actor.resultMapping || {}),
+                    duration_format: (actor.mapping || actor.resultMapping || {}).duration_format || 'seconds',
+                },
+                platformSpecific: {
+                    ...defaultStructure.platformSpecific,
+                    ...(actor.platformSpecific || {}),
+                },
+                previewSpecific: {
+                    ...defaultStructure.previewSpecific,
+                    ...(actor.previewSpecific || {}),
                 },
                 additionalOptions,
                 downloadOptions: actor.downloadOptions || [],
+                isActive: actor.isActive !== undefined ? actor.isActive : true, // Pertahankan status isActive
             };
         }
         
         return {
             ...defaultStructure,
-            additionalOptions: [{ key: 'resultsLimit', label: 'Max Results', type: 'Number', value: 20 }]
+            additionalOptions: [{ key: 'maxResults', label: 'Max Results', type: 'Number', value: 20 }]
         };
     };
 
@@ -56,8 +88,8 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
     }, [actor]);
 
     const handleChange = (e) => {
-        const { name, value } = e.target;
-        setFormData((prev) => ({ ...prev, [name]: value }));
+        const { name, value, type, checked } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
     };
 
     const handleMappingChange = (e) => {
@@ -70,19 +102,50 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
 
     const handleOptionChange = (index, field, value) => {
         const newOptions = [...formData.additionalOptions];
-        newOptions[index][field] = value;
+        if (field === 'value' && newOptions[index].type === 'Number') {
+            newOptions[index][field] = Number(value);
+        } else if (field === 'value' && newOptions[index].type === 'date') {
+            newOptions[index][field] = value ? format(value, 'yyyy-MM-dd') : '';
+        } else {
+            newOptions[index][field] = value;
+        }
         setFormData((prev) => ({ ...prev, additionalOptions: newOptions }));
     };
 
     const addOption = () => {
         setFormData((prev) => ({
             ...prev,
-            additionalOptions: [...prev.additionalOptions, { key: '', label: '', type: 'Text', value: '' }],
+            additionalOptions: [...prev.additionalOptions, { key: '', label: '', type: 'Text', value: '', options: [] }],
         }));
     };
 
     const removeOption = (index) => {
         const newOptions = formData.additionalOptions.filter((_, i) => i !== index);
+        setFormData((prev) => ({ ...prev, additionalOptions: newOptions }));
+    };
+
+    // Functions for managing select options within an additional option
+    const handleSelectOptionChange = (optionIndex, selectOptIndex, field, value) => {
+        const newAdditionalOptions = [...formData.additionalOptions];
+        newAdditionalOptions[optionIndex].options[selectOptIndex][field] = value;
+        setFormData((prev) => ({ ...prev, additionalOptions: newAdditionalOptions }));
+    };
+
+    const addSelectOption = (optionIndex) => {
+        const newAdditionalOptions = [...formData.additionalOptions];
+        newAdditionalOptions[optionIndex].options.push({ label: '', value: '' });
+        setFormData((prev) => ({ ...prev, additionalOptions: newAdditionalOptions }));
+    };
+
+    const removeSelectOption = (optionIndex, selectOptIndex) => {
+        const newAdditionalOptions = [...formData.additionalOptions];
+        newAdditionalOptions[optionIndex].options = newAdditionalOptions[optionIndex].options.filter(
+            (_, i) => i !== selectOptIndex
+        );
+        setFormData((prev) => ({ ...prev, additionalOptions: newAdditionalOptions }));
+    };
+
+
     const handleDownloadOptionChange = (index, field, value) => {
         const newOptions = [...formData.downloadOptions];
         newOptions[index][field] = value;
@@ -99,9 +162,6 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
     const removeDownloadOption = (index) => {
         const newOptions = formData.downloadOptions.filter((_, i) => i !== index);
         setFormData((prev) => ({ ...prev, downloadOptions: newOptions }));
-    };
-
-        setFormData((prev) => ({ ...prev, additionalOptions: newOptions }));
     };
 
     const handleSubmit = (e) => {
@@ -132,6 +192,8 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                 <div style={{ display: 'flex', gap: '3rem', borderBottom: '1px solid #444', marginBottom: '1.5rem' }}>
                     <button style={tabButtonStyle('dasar')} onClick={() => setActiveTab('dasar')}>Dasar</button>
                     <button style={tabButtonStyle('mapping')} onClick={() => setActiveTab('mapping')}>Mapping Hasil</button>
+                    <button style={tabButtonStyle('platform')} onClick={() => setActiveTab('platform')}>Platform Specific</button>
+                    <button style={tabButtonStyle('preview')} onClick={() => setActiveTab('preview')}>Preview Specific</button>
                     <button style={tabButtonStyle('opsi')} onClick={() => setActiveTab('opsi')}>Opsi Tambahan</button>
                     <button style={tabButtonStyle('download')} onClick={() => setActiveTab('download')}>Opsi Unduhan</button>
                 </div>
@@ -159,17 +221,277 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                                 <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Target Label</label>
                                 <input type="text" name="targetLabel" value={formData.targetLabel} onChange={handleChange} style={inputStyle} />
                             </div>
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Input Type</label>
+                                <select name="inputType" value={formData.inputType} onChange={handleChange} style={inputStyle}>
+                                    <option value="any">Any</option>
+                                    <option value="url">URL</option>
+                                    <option value="keyword">Keyword</option>
+                                    <option value="string">String</option>
+                                </select>
+                            </div>
+                            <div style={{ marginBottom: '10px', gridColumn: '1 / -1' }}>
+                                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                                    <input type="checkbox" name="isActive" checked={formData.isActive} onChange={handleChange} style={{ transform: 'scale(1.2)' }} />
+                                    Aktor Aktif
+                                </label>
+                            </div>
                         </div>
                     )}
 
                     {activeTab === 'mapping' && (
                         <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem'}}>
-                            {Object.keys(formData.resultMapping).map(key => (
+                            {Object.keys(formData.resultMapping).filter(key => !key.includes('_format')).map(key => (
                                 <div style={{ marginBottom: '1rem' }} key={key}>
                                     <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>{key.replace(/_/g, ' ')}</label>
-                                    <input type="text" name={key} value={formData.resultMapping[key] || ''} onChange={handleMappingChange} style={inputStyle} placeholder="e.g., video.playAddr" />
+                                    {key === 'duration' ? (
+                                        <div>
+                                            <input type="text" name={key} value={formData.resultMapping[key] || ''} onChange={handleMappingChange} style={inputStyle} placeholder="e.g., video.duration" />
+                                            <select
+                                                name={`${key}_format`}
+                                                value={formData.resultMapping[`${key}_format`] || 'seconds'}
+                                                onChange={(e) => handleMappingChange({target: {name: `${key}_format`, value: e.target.value}})}
+                                                style={{...inputStyle, marginTop: '5px'}}
+                                            >
+                                                <option value="milliseconds">Milliseconds</option>
+                                                <option value="seconds">Seconds</option>
+                                                <option value="minutes">Minutes</option>
+                                                <option value="timestamp">00:00:00</option>
+                                            </select>
+                                        </div>
+                                    ) : (
+                                        <input type="text" name={key} value={formData.resultMapping[key] || ''} onChange={handleMappingChange} style={inputStyle} placeholder="e.g., video.playAddr" />
+                                    )}
                                 </div>
                             ))}
+                        </div>
+                    )}
+
+                    {activeTab === 'platform' && (
+                        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem'}}>
+                            <div style={{ marginBottom: '1rem', gridColumn: '1 / -1' }}>
+                                <h4>URL Generation (untuk membuat URL dari author dan ID)</h4>
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr 2fr', gap: '1rem'}}>
+                                    <div>
+                                        <label style={{display: 'block', marginBottom: '5px'}}>Author Field</label>
+                                        <input type="text" value={formData.platformSpecific.urlGeneration.authorField} onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            platformSpecific: {
+                                                ...prev.platformSpecific,
+                                                urlGeneration: { ...prev.platformSpecific.urlGeneration, authorField: e.target.value }
+                                            }
+                                        }))} style={inputStyle} placeholder="e.g., author.uniqueId" />
+                                    </div>
+                                    <div>
+                                        <label style={{display: 'block', marginBottom: '5px'}}>ID Field</label>
+                                        <input type="text" value={formData.platformSpecific.urlGeneration.idField} onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            platformSpecific: {
+                                                ...prev.platformSpecific,
+                                                urlGeneration: { ...prev.platformSpecific.urlGeneration, idField: e.target.value }
+                                            }
+                                        }))} style={inputStyle} placeholder="e.g., id" />
+                                    </div>
+                                    <div>
+                                        <label style={{display: 'block', marginBottom: '5px'}}>URL Template</label>
+                                        <input type="text" value={formData.platformSpecific.urlGeneration.template} onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            platformSpecific: {
+                                                ...prev.platformSpecific,
+                                                urlGeneration: { ...prev.platformSpecific.urlGeneration, template: e.target.value }
+                                            }
+                                        }))} style={inputStyle} placeholder="https://example.com/@{author}/video/{id}" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'block', marginBottom: '5px'}}>URL Mapping (fallback URLs)</label>
+                                <textarea
+                                    value={formData.platformSpecific.urlMapping.join('\n')}
+                                    onChange={(e) => setFormData(prev => ({
+                                        ...prev,
+                                        platformSpecific: {
+                                            ...prev.platformSpecific,
+                                            urlMapping: e.target.value.split('\n').filter(line => line.trim())
+                                        }
+                                    }))}
+                                    style={{...inputStyle, minHeight: '80px', resize: 'vertical'}}
+                                    placeholder="topLevelUrl&#10;topLevelReelUrl&#10;video.playable_url_hd"
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'block', marginBottom: '5px'}}>Title Mapping</label>
+                                <textarea
+                                    value={formData.platformSpecific.titleMapping.join('\n')}
+                                    onChange={(e) => setFormData(prev => ({
+                                        ...prev,
+                                        platformSpecific: {
+                                            ...prev.platformSpecific,
+                                            titleMapping: e.target.value.split('\n').filter(line => line.trim())
+                                        }
+                                    }))}
+                                    style={{...inputStyle, minHeight: '80px', resize: 'vertical'}}
+                                    placeholder="message.text&#10;description"
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'block', marginBottom: '5px'}}>Duration Mapping</label>
+                                <textarea
+                                    value={formData.platformSpecific.durationMapping.join('\n')}
+                                    onChange={(e) => setFormData(prev => ({
+                                        ...prev,
+                                        platformSpecific: {
+                                            ...prev.platformSpecific,
+                                            durationMapping: e.target.value.split('\n').filter(line => line.trim())
+                                        }
+                                    }))}
+                                    style={{...inputStyle, minHeight: '80px', resize: 'vertical'}}
+                                    placeholder="playback_video.length_in_second&#10;video.playable_duration_in_ms"
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'block', marginBottom: '5px'}}>ID Mapping</label>
+                                <textarea
+                                    value={formData.platformSpecific.idMapping.join('\n')}
+                                    onChange={(e) => setFormData(prev => ({
+                                        ...prev,
+                                        platformSpecific: {
+                                            ...prev.platformSpecific,
+                                            idMapping: e.target.value.split('\n').filter(line => line.trim())
+                                        }
+                                    }))}
+                                    style={{...inputStyle, minHeight: '80px', resize: 'vertical'}}
+                                    placeholder="post_id&#10;id"
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'block', marginBottom: '5px'}}>Play Count Mapping</label>
+                                <textarea
+                                    value={formData.platformSpecific.playCountMapping.join('\n')}
+                                    onChange={(e) => setFormData(prev => ({
+                                        ...prev,
+                                        platformSpecific: {
+                                            ...prev.platformSpecific,
+                                            playCountMapping: e.target.value.split('\n').filter(line => line.trim())
+                                        }
+                                    }))}
+                                    style={{...inputStyle, minHeight: '80px', resize: 'vertical'}}
+                                    placeholder="playCountRounded&#10;play_count"
+                                />
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.platformSpecific.skipIfNoUrl}
+                                        onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            platformSpecific: { ...prev.platformSpecific, skipIfNoUrl: e.target.checked }
+                                        }))}
+                                        style={{ transform: 'scale(1.2)' }}
+                                    />
+                                    Skip jika tidak ada URL
+                                </label>
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.platformSpecific.dimensionFields}
+                                        onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            platformSpecific: { ...prev.platformSpecific, dimensionFields: e.target.checked }
+                                        }))}
+                                        style={{ transform: 'scale(1.2)' }}
+                                    />
+                                    Ekstrak dimensi video (height/width)
+                                </label>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'preview' && (
+                        <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '3rem'}}>
+                            <div style={{ marginBottom: '1rem', gridColumn: '1 / -1' }}>
+                                <h4>Konfigurasi Preview Video</h4>
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem'}}>
+                                    <div>
+                                        <label style={{display: 'block', marginBottom: '5px'}}>Format Preview</label>
+                                        <input type="text" value={formData.previewSpecific.format} onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            previewSpecific: { ...prev.previewSpecific, format: e.target.value }
+                                        }))} style={inputStyle} placeholder="bestvideo[height<=720]+bestaudio/best" />
+                                        <small style={{color: 'rgba(255,255,255,0.6)', fontSize: '12px'}}>
+                                            Format yt-dlp untuk preview (720p default)
+                                        </small>
+                                    </div>
+                                    <div>
+                                        <label style={{display: 'block', marginBottom: '5px'}}>Max Duration (detik)</label>
+                                        <input type="number" value={formData.previewSpecific.maxDuration} onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            previewSpecific: { ...prev.previewSpecific, maxDuration: parseInt(e.target.value) }
+                                        }))} style={inputStyle} placeholder="30" min="10" max="120" />
+                                        <small style={{color: 'rgba(255,255,255,0.6)', fontSize: '12px'}}>
+                                            Durasi maksimal preview dalam detik
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{ marginBottom: '1rem' }}>
+                                <label style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                                    <input
+                                        type="checkbox"
+                                        checked={formData.previewSpecific.enabled}
+                                        onChange={(e) => setFormData(prev => ({
+                                            ...prev,
+                                            previewSpecific: { ...prev.previewSpecific, enabled: e.target.checked }
+                                        }))}
+                                        style={{ transform: 'scale(1.2)' }}
+                                    />
+                                    Enable Preview
+                                </label>
+                                <small style={{color: 'rgba(255,255,255,0.6)', fontSize: '12px', display: 'block', marginTop: '5px'}}>
+                                    Aktifkan preview video untuk platform ini
+                                </small>
+                            </div>
+
+                            <div style={{ marginBottom: '1rem', gridColumn: '1 / -1' }}>
+                                <h5>Format Preview Populer:</h5>
+                                <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '10px'}}>
+                                    <button type="button" onClick={() => setFormData(prev => ({
+                                        ...prev,
+                                        previewSpecific: { ...prev.previewSpecific, format: 'bestvideo[height<=480]+bestaudio/best' }
+                                    }))} style={{...buttonSecondaryStyle, fontSize: '12px', padding: '8px'}}>
+                                        480p Preview
+                                    </button>
+                                    <button type="button" onClick={() => setFormData(prev => ({
+                                        ...prev,
+                                        previewSpecific: { ...prev.previewSpecific, format: 'bestvideo[height<=720]+bestaudio/best' }
+                                    }))} style={{...buttonSecondaryStyle, fontSize: '12px', padding: '8px'}}>
+                                        720p Preview
+                                    </button>
+                                    <button type="button" onClick={() => setFormData(prev => ({
+                                        ...prev,
+                                        previewSpecific: { ...prev.previewSpecific, format: 'worstaudio+worstvideo' }
+                                    }))} style={{...buttonSecondaryStyle, fontSize: '12px', padding: '8px'}}>
+                                        Low Quality
+                                    </button>
+                                    <button type="button" onClick={() => setFormData(prev => ({
+                                        ...prev,
+                                        previewSpecific: { ...prev.previewSpecific, format: 'bestaudio' }
+                                    }))} style={{...buttonSecondaryStyle, fontSize: '12px', padding: '8px'}}>
+                                        Audio Only
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     )}
 
@@ -188,6 +510,74 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                                         </div>
                                         <div>
                                             <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Type</label>
+                                            <select value={option.type} onChange={(e) => handleOptionChange(index, 'type', e.target.value)} style={inputStyle}>
+                                                <option>Text</option>
+                                                <option>Number</option>
+                                                <option>Boolean</option>
+                                                <option>select</option>
+                                                <option>date</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Default Value</label>
+                                            {option.type === 'select' ? (
+                                                <select value={option.value} onChange={(e) => handleOptionChange(index, 'value', e.target.value)} style={inputStyle}>
+                                                    {option.options.map((opt) => (
+                                                        <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                                    ))}
+                                                </select>
+                                            ) : option.type === 'date' ? (
+                                                <DatePicker
+                                                    selected={option.value ? parseISO(option.value) : null}
+                                                    onChange={(date) => handleOptionChange(index, 'value', date)}
+                                                    dateFormat="dd/MM/yyyy"
+                                                    placeholderText="dd/mm/yyyy"
+                                                    className="date-picker-input"
+                                                    style={inputStyle}
+                                                />
+                                            ) : (
+                                                <input type={option.type === 'Number' ? 'number' : 'text'} value={option.value} onChange={(e) => handleOptionChange(index, 'value', e.target.value)} placeholder="Value" style={inputStyle} />
+                                            )}
+                                        </div>
+                                        {option.type === 'select' && (
+                                            <div style={{ gridColumn: '1 / -1', borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: '1rem', marginTop: '1rem' }}>
+                                                <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Opsi Pilihan</label>
+                                                {option.options.map((selectOpt, selectOptIndex) => (
+                                                    <div key={selectOptIndex} style={{ display: 'flex', gap: '10px', marginBottom: '10px' }}>
+                                                        <input
+                                                            type="text"
+                                                            value={selectOpt.label}
+                                                            onChange={(e) => handleSelectOptionChange(index, selectOptIndex, 'label', e.target.value)}
+                                                            placeholder="Label Opsi"
+                                                            style={{...inputStyle, flex: 1}}
+                                                        />
+                                                        <input
+                                                            type="text"
+                                                            value={selectOpt.value}
+                                                            onChange={(e) => handleSelectOptionChange(index, selectOptIndex, 'value', e.target.value)}
+                                                            placeholder="Nilai Opsi"
+                                                            style={{...inputStyle, flex: 1}}
+                                                        />
+                                                        <button type="button" onClick={() => removeSelectOption(index, selectOptIndex)} style={{...deleteButtonStyle, padding: '8px 12px'}}>Hapus</button>
+                                                    </div>
+                                                ))}
+                                                <button type="button" onClick={() => addSelectOption(index)} style={{...buttonSecondaryStyle, marginTop: '10px'}}>
+                                                    <FaPlus style={{ marginRight: '8px' }} /> Tambah Opsi Pilihan
+                                                </button>
+                                            </div>
+                                        )}
+                                    </div>
+                                    <div style={{marginTop: '1rem', textAlign: 'right'}}>
+                                        <button type="button" onClick={() => removeOption(index)} style={{...deleteButtonStyle, padding: '8px'}}>Hapus Opsi</button>
+                                    </div>
+                                </div>
+                            ))}
+                            <button type="button" onClick={addOption} style={{...buttonSecondaryStyle, marginTop: '10px'}}>
+                                <FaPlus style={{ marginRight: '8px' }} /> Tambah Opsi
+                            </button>
+                        </div>
+                    )}
+
                     {activeTab === 'download' && (
                         <div>
                             {formData.downloadOptions.map((option, index) => (
@@ -208,29 +598,7 @@ const NewActorModal = ({ actor, onClose, onSave }) => {
                                 </div>
                             ))}
                             <button type="button" onClick={addDownloadOption} style={{...buttonSecondaryStyle, marginTop: '10px'}}>
-                                + Tambah Opsi Unduhan
-                            </button>
-                        </div>
-                    )}
-
-                                            <select value={option.type} onChange={(e) => handleOptionChange(index, 'type', e.target.value)} style={inputStyle}>
-                                                <option>Text</option>
-                                                <option>Number</option>
-                                                <option>Boolean</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label style={{textTransform: 'capitalize', display: 'block', marginBottom: '5px'}}>Value</label>
-                                            <input type={option.type === 'Number' ? 'number' : 'text'} value={option.value} onChange={(e) => handleOptionChange(index, 'value', e.target.value)} placeholder="Value" style={inputStyle} />
-                                        </div>
-                                    </div>
-                                    <div style={{marginTop: '1rem', textAlign: 'right'}}>
-                                        <button type="button" onClick={() => removeOption(index)} style={{...deleteButtonStyle, padding: '8px'}}>Hapus Opsi</button>
-                                    </div>
-                                </div>
-                            ))}
-                            <button type="button" onClick={addOption} style={{...buttonSecondaryStyle, marginTop: '10px'}}>
-                                + Tambah Opsi
+                                <FaPlus style={{ marginRight: '8px' }} /> Tambah Opsi Unduhan
                             </button>
                         </div>
                     )}
@@ -253,7 +621,9 @@ const ApifyConfigManager = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [isCodeGeneratorOpen, setIsCodeGeneratorOpen] = useState(false);
     const [editingActor, setEditingActor] = useState(null);
+    const [codeGeneratorActor, setCodeGeneratorActor] = useState(null);
 
     const fetchConfig = async () => {
         setLoading(true);
@@ -282,6 +652,16 @@ const ApifyConfigManager = () => {
         setEditingActor(null);
     };
 
+    const handleOpenCodeGenerator = (actor) => {
+        setCodeGeneratorActor(actor);
+        setIsCodeGeneratorOpen(true);
+    };
+
+    const handleCloseCodeGenerator = () => {
+        setIsCodeGeneratorOpen(false);
+        setCodeGeneratorActor(null);
+    };
+
     const handleSaveConfig = async (updatedActors) => {
         try {
             await api.post('/admin/apify-config', updatedActors);
@@ -298,12 +678,21 @@ const ApifyConfigManager = () => {
                     label: opt.label,
                     type: opt.type,
                     default: opt.value,
+                    ...(opt.type === 'select' && { options: opt.options }),
                 };
             }
             return acc;
         }, {});
 
-        const actorToSave = { ...actorData, options, mapping: actorData.resultMapping, downloadOptions: actorData.downloadOptions };
+        const actorToSave = {
+            ...actorData,
+            options,
+            mapping: actorData.resultMapping,
+            platformSpecific: actorData.platformSpecific,
+            previewSpecific: actorData.previewSpecific,
+            downloadOptions: actorData.downloadOptions,
+            isActive: actorData.isActive, // Pastikan isActive disertakan
+        };
         delete actorToSave.additionalOptions;
         delete actorToSave.resultMapping;
         delete actorToSave.__v; // Hapus field yang tidak perlu
@@ -328,6 +717,26 @@ const ApifyConfigManager = () => {
         if (window.confirm(`Apakah Anda yakin ingin menghapus aktor dengan ID: ${platformId}?`)) {
             const updatedActors = actors.filter(actor => actor.platformId !== platformId);
             await handleSaveConfig(updatedActors);
+        }
+    };
+
+    const handleCloneActor = async (platformId) => {
+        if (window.confirm(`Apakah Anda yakin ingin mengkloning aktor dengan ID: ${platformId}?`)) {
+            try {
+                await api.post(`/admin/apify-config/clone/${platformId}`);
+                fetchConfig();
+            } catch (err) {
+                setError('Gagal mengkloning aktor.');
+            }
+        }
+    };
+
+    const handleToggleActive = async (platformId, currentStatus) => {
+        try {
+            await api.put(`/admin/apify-config/toggle-active/${platformId}`, { isActive: !currentStatus });
+            fetchConfig();
+        } catch (err) {
+            setError('Gagal mengubah status aktif aktor.');
         }
     };
 
@@ -363,6 +772,7 @@ const ApifyConfigManager = () => {
                             <th style={thStyle}>Platform ID</th>
                             <th style={thStyle}>Display Name</th>
                             <th style={thStyle}>Actor ID</th>
+                            <th style={thStyle}>Status</th> {/* Kolom Status baru */}
                             <th style={thStyle}>Aksi</th>
                         </tr>
                     </thead>
@@ -373,12 +783,20 @@ const ApifyConfigManager = () => {
                                 <td style={tdStyle}>{actor.displayName}</td>
                                 <td style={tdStyle}>{actor.actorId}</td>
                                 <td style={tdStyle}>
-                                    <button onClick={() => handleOpenModal(actor)} style={editButtonStyle}>
-                                        <FaEdit /> Edit
-                                    </button>
-                                    <button onClick={() => handleDeleteActor(actor.platformId)} style={deleteButtonStyle}>
-                                        <FaTrash /> Hapus
-                                    </button>
+                                    <label className="switch">
+                                        <input
+                                            type="checkbox"
+                                            checked={actor.isActive}
+                                            onChange={() => handleToggleActive(actor.platformId, actor.isActive)}
+                                        />
+                                        <span className="slider round"></span>
+                                    </label>
+                                </td>
+                                <td style={tdStyle}>
+                                    <button onClick={() => handleOpenModal(actor)} style={editButtonStyle}><FaEdit /> Edit</button>
+                                    <button onClick={() => handleOpenCodeGenerator(actor)} style={{...buttonSecondaryStyle, marginRight: '8px'}}><FaCode /> Generate Code</button>
+                                    <button onClick={() => handleCloneActor(actor.platformId)} style={{...buttonSecondaryStyle, marginRight: '8px'}}><FaCopy /> Kloning</button>
+                                    <button onClick={() => handleDeleteActor(actor.platformId)} style={deleteButtonStyle}><FaTrash /> Hapus</button>
                                 </td>
                             </tr>
                         ))}
@@ -390,6 +808,7 @@ const ApifyConfigManager = () => {
             </p>
 
             {isModalOpen && <NewActorModal actor={editingActor} onClose={handleCloseModal} onSave={handleSaveActor} />}
+            {isCodeGeneratorOpen && <ActorCodeGenerator actor={codeGeneratorActor} onClose={handleCloseCodeGenerator} />}
         </div>
     );
 };

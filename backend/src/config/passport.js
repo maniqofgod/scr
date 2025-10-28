@@ -48,6 +48,7 @@ const localLogin = new LocalStrategy(localOptions, async (username, password, do
   }
 });
 
+
 module.exports = (passport) => {
   passport.use(jwtLogin);
   passport.use(localLogin);
